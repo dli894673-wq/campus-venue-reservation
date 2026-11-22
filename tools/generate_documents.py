@@ -16,6 +16,11 @@ from assignment_data import (
     PERMISSION_MATRIX, PERMISSION_DETAILS, CONSTRAINTS, CASES, PROTOTYPES,
     VALIDATION_ORDER,
 )
+from generate_from_school_templates import (
+    generate_rule_card as generate_rule_card_from_template,
+    generate_requirements as generate_requirements_from_template,
+    generate_contribution as generate_contribution_from_template,
+)
 
 ROOT = Path(__file__).resolve().parents[1]
 DOCS = ROOT / "docs"
@@ -308,7 +313,7 @@ def generate_rule_card():
 
 def generate_requirements():
     doc = setup_document("需求说明书")
-    add_cover(doc, "需求说明书", "约束条目 · 权限矩阵 · 22 条验收用例 · 10 页原型", "SRS-001")
+    add_cover(doc, "需求说明书", "约束条目 · 权限矩阵 · 22 条验收用例 · 12 页原型", "SRS-001")
     add_document_control(doc, "覆盖学院公共场地预约的空档查询、下单、审批、签到、取消、爽约、申诉、信用分、统计和审计。")
     doc.add_heading("目录（静态）", level=1)
     toc = ["1 项目概述", "2 业务规则与统一口径", "3 角色与数据范围", "4 约束条目化（C-01～C-14）", "5 验收用例清单（TC-01～TC-22）", "6 状态机与错误码", "7 低保真原型", "8 需求追踪与验收检查"]
@@ -436,7 +441,7 @@ def generate_requirements():
     section = doc.add_section(WD_SECTION.NEW_PAGE)
     configure_section(section, landscape=False)
     doc.add_heading("7. 低保真原型", level=1)
-    add_text(doc, "原型覆盖小程序 6 页和后台 4 页。以下图片同时收录于独立的《04_低保真原型.pdf》，便于逐页评审。")
+    add_text(doc, "原型覆盖小程序 6 页和后台 6 页。以下图片同时收录于独立的《04_低保真原型.pdf》，便于逐页评审。")
     for idx, (page_id, name, platform, purpose) in enumerate(PROTOTYPES):
         if idx > 0:
             doc.add_page_break()
@@ -471,7 +476,7 @@ def generate_requirements():
         "[x] 权限矩阵包含三角色 × 五类数据，并补充字段级可见范围。",
         f"[x] 用例共 {len(CASES)} 条，分类数量满足 5/8/1/4/4。",
         "[x] 八条指定边界逐项覆盖；首尾相接按 0 分钟和半开区间判定。",
-        "[x] 小程序 6 页、后台 4 页原型齐全。",
+        "[x] 小程序 6 页、后台 6 页原型齐全。",
         "[ ] 已按学校模板补齐课程、教师、小组、姓名、学号并签署确认。",
         "[ ] README 已填入真实远程 Git 仓库地址，小组分工已按实际贡献确认。",
     ]
@@ -497,7 +502,7 @@ def generate_contribution():
     rows = [
         ["成员 A\n【姓名/学号】", "组长/需求负责人", "组织规则讨论；编写规则卡与 C-01～C-05；维护需求基线并统筹整合", "规则卡、需求第 1/2/4 章", "25%", "【待填写实际完成情况】"],
         ["成员 B\n【姓名/学号】", "权限与测试负责人", "设计权限矩阵；编写 C-06～C-14；整理 22 条用例与覆盖核对", "矩阵、约束、用例清单", "25%", "【待填写实际完成情况】"],
-        ["成员 C\n【姓名/学号】", "原型与交互负责人", "制作小程序 6 页和后台 4 页；统一页面规则、状态与交互说明", "MP-01～MP-06、AD-01～AD-04、原型 PDF", "25%", "【待填写实际完成情况】"],
+        ["成员 C\n【姓名/学号】", "原型与交互负责人", "制作小程序 6 页和后台 6 页；统一页面规则、状态与交互说明", "MP-01～MP-06、AD-01～AD-06、原型 PDF", "25%", "【待填写实际完成情况】"],
         ["成员 D\n【姓名/学号】", "工程与质量负责人", "建立目录、README 和分支约定；运行测试；检查文档并整合提交", "仓库、README、验证记录", "25%", "【待填写实际完成情况】"],
     ]
     add_table(doc, ["成员", "项目角色", "具体分工", "对应交付物", "计划占比", "实际贡献说明"], rows,
@@ -529,7 +534,7 @@ def generate_contribution():
 
 def generate_prototype_doc():
     doc = setup_document("低保真原型")
-    add_cover(doc, "低保真原型", "小程序 6 页 + 管理后台 4 页", "UI-WIREFRAME-001")
+    add_cover(doc, "低保真原型", "小程序 6 页 + 管理后台 6 页", "UI-WIREFRAME-001")
     add_document_control(doc, "用于需求评审的页面结构、信息层级与关键交互说明，不代表最终视觉设计。")
     doc.add_heading("原型页面清单", level=1)
     rows = [[pid, name, platform, purpose] for pid, name, platform, purpose in PROTOTYPES]
@@ -551,8 +556,10 @@ def generate_prototype_doc():
             "MP-06": "交互：查看信用变动、有效爽约次数和停权截止时刻；不展示他人记录。",
             "AD-01": "交互：管理员仅维护授权场地；维护窗口与预约冲突时禁止创建或审批。",
             "AD-02": "交互：查看详情和校验结果→通过/驳回；操作写日志并通知学生。",
-            "AD-03": "交互：按权限范围筛选与导出；分子分母口径一致，敏感字段脱敏。",
+            "AD-03": "交互：配置角色和场地授权→保存并写日志；权限范围由服务端令牌与授权表确定。",
             "AD-04": "交互：查看有效爽约与停权期限→处理申诉；通过后撤销有效标记并重算停权。",
+            "AD-05": "交互：按权限范围筛选与导出；分子分母口径一致，敏感字段脱敏。",
+            "AD-06": "交互：按权限范围检索审计事件→查看请求详情或脱敏导出；日志仅追加不可删除。",
         }
         add_note(doc, captions[page_id], "关键交互")
     path = DOCS / "04_低保真原型.docx"
@@ -560,8 +567,20 @@ def generate_prototype_doc():
     return path
 
 
+# 兼容旧脚本中“按函数名调用”的方式：公开函数同样指向学校模板实现，避免误生成旧版。
+generate_rule_card = generate_rule_card_from_template
+generate_requirements = generate_requirements_from_template
+generate_contribution = generate_contribution_from_template
+
+
 def main():
-    outputs = [generate_rule_card(), generate_requirements(), generate_contribution(), generate_prototype_doc()]
+    # 前三份交付物始终使用学校模板；旧函数仅保留作历史参考，不参与再生成。
+    outputs = [
+        generate_rule_card_from_template(),
+        generate_requirements_from_template(),
+        generate_contribution_from_template(),
+        generate_prototype_doc(),
+    ]
     for output in outputs:
         print(output.relative_to(ROOT))
 

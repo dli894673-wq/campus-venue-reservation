@@ -1,3 +1,4 @@
 # 仅文档/原型再生成需要；运行 backend/app.py 和单元测试无需安装。
 python-docx>=1.2,<2
 Pillow>=12,<13
+python-pptx>=1.0,<2  # 仅参考 PPT 结构提取工具需要
