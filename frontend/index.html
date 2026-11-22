@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>学院公共场地预约系统｜低保真原型</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header>
+    <p class="eyebrow">SRS V1.0 · LOW-FIDELITY PROTOTYPE</p>
+    <h1>学院公共场地预约系统</h1>
+    <p>小程序 6 页 + 管理后台 4 页。此服务仅用于原型预览和规则验证，不是完整业务系统。</p>
+  </header>
+  <main>
+    <section class="rules" aria-label="业务规则摘要">
+      <div><strong>30 分钟</strong><span>最小粒度</span></div>
+      <div><strong>120 分钟</strong><span>单次最长</span></div>
+      <div><strong>0 分钟</strong><span>相邻间隔</span></div>
+      <div><strong>168 小时</strong><span>预约窗口</span></div>
+      <div><strong>15 分钟</strong><span>未签到释放</span></div>
+      <div><strong>3 次 / 7 天</strong><span>30 天爽约停权</span></div>
+    </section>
+    <nav class="filters" aria-label="原型筛选">
+      <button class="active" data-filter="all">全部 10 页</button>
+      <button data-filter="mobile">小程序 6 页</button>
+      <button data-filter="admin">后台 4 页</button>
+      <a href="/api/health">健康检查</a>
+    </nav>
+    <section id="gallery" class="gallery" aria-live="polite"></section>
+    <noscript>请启用 JavaScript，或直接打开 frontend/prototype/ 中的 PNG 文件。</noscript>
+  </main>
+  <footer>规则与页面仅用于课程作业评审 · 时间采用 Asia/Shanghai（UTC+8）</footer>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Temporary Office/render files
+.dsh-office-*/
+~$*.docx
+*.tmp
+
+# Logs and local runtime files
+*.log
+*.pid
+
+# 不忽略 docs/prototypes 与 frontend/prototype：原型图片需要纳入版本控制。
