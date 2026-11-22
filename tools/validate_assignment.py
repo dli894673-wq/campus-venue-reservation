@@ -83,9 +83,9 @@ def main():
     ok("原型图片", "小程序 6 张、后台 4 张；尺寸、非空白像素及前后台副本哈希检查通过")
 
     doc_expectations = {
-        "01_业务规则卡确认单.docx": {"images": 0, "terms": [r["name"] for r in RULES]},
+        "01_业务规则卡确认单.docx": {"images": 0, "terms": [r["name"] for r in RULES] + ["成员 4"], "forbidden": ["成员 5"]},
         "02_需求说明书.docx": {"images": 10, "terms": [c["id"] for c in CONSTRAINTS] + [f"TC-{i:02d}" for i in range(1, 23)] + ["权限矩阵"]},
-        "03_小组分工与贡献表.docx": {"images": 0, "terms": ["小组分工与贡献表", "实际贡献说明"]},
+        "03_小组分工与贡献表.docx": {"images": 0, "terms": ["小组分工与贡献表", "实际贡献说明", "4 人小组", "小组人数", "成员 D", "25%", "4 位成员签名"], "forbidden": ["成员 E", "20%", "5 人小组"]},
         "04_低保真原型.docx": {"images": 10, "terms": [p[0] for p in PROTOTYPES]},
     }
     doc_sizes = []
@@ -99,8 +99,19 @@ def main():
         assert len(doc.inline_shapes) == expectation["images"], (filename, len(doc.inline_shapes))
         for term in expectation["terms"]:
             assert term in text, (filename, term)
+        for term in expectation.get("forbidden", []):
+            assert term not in text, (filename, "应删除", term)
+        if filename == "01_业务规则卡确认单.docx":
+            sign_table = next(t for t in doc.tables if [c.text for c in t.rows[0].cells] == ["角色", "姓名", "学号", "确认意见", "签名/日期"])
+            assert len(sign_table.rows) == 5, "规则卡签署栏必须为 4 位成员加表头"
+        if filename == "03_小组分工与贡献表.docx":
+            team_table = next(t for t in doc.tables if [c.text for c in t.rows[0].cells] == ["成员", "项目角色", "具体分工", "对应交付物", "计划占比", "实际贡献说明"])
+            assert len(team_table.rows) == 5, "分工表必须为 4 位成员加表头"
+            assert [row.cells[4].text for row in team_table.rows[1:]] == ["25%"] * 4
+            member_headings = [p.text for p in doc.paragraphs if p.text.startswith("成员 ") and "【姓名 / 学号】" in p.text]
+            assert len(member_headings) == 4 and all(f"成员 {m}" in member_headings[i] for i, m in enumerate("ABCD"))
         doc_sizes.append((filename, path.stat().st_size))
-    ok("Word 文档", "4 份 DOCX 均可重新打开且 ZIP 结构完整；需求与原型各含 10 张内嵌图；编号和关键内容齐全")
+    ok("Word 文档", "4 份 DOCX 均可重新打开且 ZIP 结构完整；需求与原型各含 10 张内嵌图；规则卡和分工表均为 4 人，无成员 E 或 20% 旧占位")
 
     pdf = DOCS / "04_低保真原型.pdf"
     data = pdf.read_bytes()
