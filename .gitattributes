@@ -8,6 +8,9 @@
 *.html text eol=lf
 *.css text eol=lf
 *.js text eol=lf
+*.json text eol=lf
+*.wxml text eol=lf
+*.wxss text eol=lf
 *.gitignore text eol=lf
 *.gitattributes text eol=lf
 
