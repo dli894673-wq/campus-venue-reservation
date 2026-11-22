@@ -1,0 +1,49 @@
+<view class="page">
+  <view class="hero">
+    <view class="hero-title">我的信用</view>
+    <view class="hero-subtitle">分数只是记录结果；停权依据是滚动 30 天内的有效爽约次数。</view>
+  </view>
+  <view wx:if="{{error}}" class="notice notice-danger">{{error}}</view>
+  <view wx:if="{{loading}}" class="loading">正在计算信用记录…</view>
+  <block wx:else>
+    <view class="card row">
+      <view class="metric">
+        <view class="metric-value">{{score}}</view>
+        <view class="metric-label">当前信用分（0—100）</view>
+      </view>
+      <view class="metric">
+        <view class="metric-value">{{validNoShows}}</view>
+        <view class="metric-label">近 30 天有效爽约</view>
+      </view>
+    </view>
+    <view class="card">
+      <view class="row">
+        <view class="card-title">停权阈值</view>
+        <view class="small muted">{{validNoShows}} / {{threshold}} 次</view>
+      </view>
+      <view class="progress"><view class="progress-inner" style="width: {{progress}}%"></view></view>
+      <view wx:if="{{suspended}}" class="notice notice-danger">账号处于停权期，预计恢复：{{suspendedText}}。已有预约不自动取消。</view>
+      <view wx:else class="notice notice-success">当前未停权。达到 3 次有效爽约后停权 7 天。</view>
+    </view>
+    <view class="card">
+      <view class="card-title">信用变动记录</view>
+      <view wx:for="{{events}}" wx:key="id" class="event">
+        <view class="row">
+          <view class="grow">
+            <view class="reservation-title">{{item.title}}</view>
+            <view class="small muted">{{item.displayTime}} · {{item.type}}</view>
+          </view>
+          <view class="event-delta {{item.tone}}">{{item.deltaText}}</view>
+        </view>
+        <button wx:if="{{item.type === 'NO_SHOW' && item.reservationId}}" class="btn btn-secondary btn-small event-action" data-id="{{item.reservationId}}" bindtap="openAppeal">查看／申诉</button>
+      </view>
+    </view>
+    <view class="card rule-list">
+      <view class="card-title">计算口径</view>
+      <view>· 初始 80 分；正常完成 +1，有效爽约 −10。</view>
+      <view>· 分数限制在 0—100，不用分数替代停权次数。</view>
+      <view>· 申诉通过返还对应 10 分，并重新计算停权。</view>
+      <view>· 每条记录必须关联预约或审核事件，学生只能查看本人。</view>
+    </view>
+  </block>
+</view>

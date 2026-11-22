@@ -1,0 +1,3 @@
+.ai-input { height: 130rpx; margin-bottom: 18rpx; background: #F8FAFC; }
+.candidate-list { margin-top: 16rpx; }
+.slot-grid { margin-top: 8rpx; }

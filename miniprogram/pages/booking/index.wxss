@@ -1,0 +1,2 @@
+.empty-icon { text-align: center; }
+.rule-list > view { margin-bottom: 6rpx; }

@@ -1,0 +1,41 @@
+<view class="page">
+  <view class="hero">
+    <view class="hero-title">取消与申诉</view>
+    <view class="hero-subtitle">取消释放未来时段；申诉保留历史事实并进入独立审核流程。</view>
+  </view>
+  <view wx:if="{{loading}}" class="loading">正在读取订单…</view>
+  <block wx:else>
+    <view wx:if="{{reservation}}" class="card">
+      <view class="row">
+        <view class="reservation-title grow">{{reservation.venueName}}</view>
+        <text class="status-tag tag-{{reservation.statusTone}}">{{reservation.statusText}}</text>
+      </view>
+      <view class="reservation-meta">{{reservation.displayDate}}　{{reservation.timeRange}}</view>
+      <view class="reservation-meta">用途：{{reservation.purpose}}</view>
+      <view class="reservation-meta">人数：{{reservation.capacity}}　联系电话：{{reservation.phone}}</view>
+      <view class="reservation-id">{{reservation.id}}</view>
+    </view>
+    <view wx:if="{{notice}}" class="notice notice-success">{{notice}}</view>
+    <view wx:if="{{error}}" class="notice notice-danger">{{error}}</view>
+
+    <view wx:if="{{reservation.canCancel}}" class="card">
+      <view class="card-title">取消预约</view>
+      <view class="section-subtitle">仅 PENDING／APPROVED 且开始前允许取消；成功后立即释放。</view>
+      <view class="field">
+        <text class="label">取消原因</text>
+        <input class="input" value="{{cancelReason}}" bindinput="onCancelReason" maxlength="100" />
+      </view>
+      <button class="btn btn-danger btn-block" loading="{{submitting}}" bindtap="confirmCancel">确认取消预约</button>
+    </view>
+
+    <view wx:if="{{reservation.status === 'NO_SHOW'}}" class="card">
+      <view class="card-title">爽约申诉</view>
+      <view class="section-subtitle">请在爽约后 48 小时内提交，每单最多一次。审核通过只撤销有效爽约并重算信用，不篡改历史状态。</view>
+      <textarea class="textarea" value="{{appealReason}}" bindinput="onAppealReason" maxlength="500" placeholder="说明实际情况；正式版可由后端补充安全附件上传" />
+      <button class="btn btn-block appeal-button" loading="{{submitting}}" bindtap="submitAppeal">提交申诉</button>
+    </view>
+
+    <view wx:if="{{!reservation.canCancel && reservation.status !== 'NO_SHOW'}}" class="notice">当前状态没有可执行的取消或申诉操作。</view>
+    <button class="btn btn-plain btn-block" bindtap="goList">返回我的预约</button>
+  </block>
+</view>

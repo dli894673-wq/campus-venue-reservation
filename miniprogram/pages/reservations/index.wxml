@@ -1,0 +1,37 @@
+<view class="page">
+  <view class="hero">
+    <view class="hero-title">我的预约</view>
+    <view class="hero-subtitle">仅显示当前账号本人记录；操作前会重新检查最新状态。</view>
+  </view>
+  <scroll-view scroll-x class="tabs-scroll" enhanced show-scrollbar="{{false}}">
+    <view class="tabs">
+      <view wx:for="{{filters}}" wx:key="key" class="tab {{active === item.key ? 'tab-active' : ''}}" data-key="{{item.key}}" bindtap="changeFilter">{{item.text}}</view>
+    </view>
+  </scroll-view>
+  <view wx:if="{{error}}" class="notice notice-danger">{{error}}</view>
+  <view wx:if="{{loading}}" class="loading">正在同步预约状态…</view>
+  <block wx:else>
+    <view wx:for="{{filtered}}" wx:key="id" class="card">
+      <view class="row">
+        <view class="reservation-title grow">{{item.venueName}}</view>
+        <text class="status-tag tag-{{item.statusTone}}">{{item.statusText}}</text>
+      </view>
+      <view class="reservation-meta">{{item.displayDate}}　{{item.timeRange}}</view>
+      <view class="reservation-meta">用途：{{item.purpose}}　人数：{{item.capacity}}</view>
+      <view class="reservation-id">{{item.id}}</view>
+      <view wx:if="{{item.status === 'APPROVED'}}" class="notice">签到窗口：开始前 15 分钟至开始后 15 分钟，右边界不含。</view>
+      <view wx:if="{{item.status === 'NO_SHOW'}}" class="notice notice-danger">未在有效窗口签到。对记录有异议时，请在爽约后 48 小时内申诉。</view>
+      <view class="actions">
+        <button wx:if="{{item.status === 'APPROVED'}}" class="btn btn-small" data-id="{{item.id}}" bindtap="openCheckIn">去签到</button>
+        <button wx:if="{{item.canCancel}}" class="btn btn-plain btn-small" data-id="{{item.id}}" bindtap="openActions">取消预约</button>
+        <button wx:if="{{item.status === 'NO_SHOW'}}" class="btn btn-secondary btn-small" data-id="{{item.id}}" bindtap="openActions">申诉</button>
+        <button wx:else class="btn btn-plain btn-small" data-id="{{item.id}}" bindtap="openActions">查看详情</button>
+      </view>
+    </view>
+    <view wx:if="{{!filtered.length}}" class="card empty">
+      <text class="empty-icon">□</text>
+      <view>当前分类没有预约记录</view>
+      <button class="btn btn-secondary empty-action" bindtap="goSearch">去找空档</button>
+    </view>
+  </block>
+</view>

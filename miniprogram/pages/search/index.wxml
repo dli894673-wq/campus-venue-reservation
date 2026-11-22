@@ -1,0 +1,69 @@
+<view class="page">
+  <view class="hero">
+    <view class="hero-title">智约</view>
+    <view class="hero-subtitle">校园共享空间预约平台 · 30 分钟粒度 · 单次最长 120 分钟</view>
+  </view>
+
+  <view wx:if="{{isMock}}" class="notice notice-warning">当前为本地 Mock 演示，不产生真实预约。正式发布须切换 REST 后端并完成鉴权。</view>
+
+  <view class="card">
+    <view class="card-title">AI 找位助手</view>
+    <view class="section-subtitle">例如：“明天下午三点，两个人，安静一点”。AI 只负责理解与解释，不直接判定可约。</view>
+    <textarea class="textarea ai-input" value="{{aiText}}" bindinput="onAiInput" maxlength="200" placeholder="输入日期、时间、人数和偏好" />
+    <button class="btn btn-block" loading="{{loading}}" bindtap="runAi">理解需求并查找候选</button>
+    <view wx:if="{{aiNotice}}" class="notice">{{aiNotice}}</view>
+    <view wx:if="{{aiFallback}}" class="notice notice-warning">已保留筛选条件，你仍可使用下方普通查询完成预约。</view>
+    <view wx:if="{{aiCandidates.length}}" class="candidate-list">
+      <view wx:for="{{aiCandidates}}" wx:key="index" class="candidate" data-index="{{index}}" bindtap="selectCandidate">
+        <view class="row">
+          <view class="grow">
+            <view class="reservation-title">{{item.venueName}}</view>
+            <view class="reservation-meta">{{item.date}} {{item.start}}—{{item.end}}</view>
+            <view class="small muted">{{item.reason}}</view>
+          </view>
+          <view class="link">去选择</view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view class="card">
+    <view class="card-title">普通空档查询</view>
+    <view class="field">
+      <text class="label">场地</text>
+      <picker class="picker" mode="selector" range="{{venues}}" range-key="name" value="{{venueIndex}}" bindchange="onVenueChange">
+        <view class="row"><text>{{venues[venueIndex].name || '加载中'}}</text><text class="picker-arrow">⌄</text></view>
+      </picker>
+    </view>
+    <view class="field">
+      <text class="label">日期</text>
+      <picker class="picker" mode="date" value="{{date}}" bindchange="onDateChange">
+        <view class="row"><text>{{date}}</text><text class="picker-arrow">⌄</text></view>
+      </picker>
+    </view>
+    <view class="field">
+      <text class="label">时长</text>
+      <picker class="picker" mode="selector" range="{{durations}}" value="{{durationIndex}}" bindchange="onDurationChange">
+        <view class="row"><text>{{durations[durationIndex]}} 分钟</text><text class="picker-arrow">⌄</text></view>
+      </picker>
+    </view>
+    <button class="btn btn-secondary btn-block" loading="{{loading}}" bindtap="search">重新查询</button>
+  </view>
+
+  <view wx:if="{{error}}" class="notice notice-danger">{{error}}</view>
+  <view class="card">
+    <view class="row">
+      <view class="card-title">可选时段</view>
+      <view class="small muted">[start,end) · 允许紧邻</view>
+    </view>
+    <view wx:if="{{loading}}" class="loading">正在计算空档…</view>
+    <view wx:elif="{{slots.length}}" class="slot-grid">
+      <button wx:for="{{slots}}" wx:key="start" class="slot {{item.available ? '' : 'slot-disabled'}}" disabled="{{!item.available}}" data-index="{{index}}" bindtap="selectSlot">
+        {{item.start}}—{{item.end}}
+        <text wx:if="{{!item.available}}" class="slot-reason">{{item.reason}}</text>
+      </button>
+    </view>
+    <view wx:elif="{{searched}}" class="empty">当前条件下没有可展示的时段，请调整日期或时长。</view>
+  </view>
+  <view class="footer-note">所有时间以服务器 Asia/Shanghai 判定为准；提交预约时会再次检查冲突与停权。</view>
+</view>

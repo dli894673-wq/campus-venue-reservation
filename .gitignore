@@ -18,4 +18,10 @@ Thumbs.db
 *.log
 *.pid
 
+# WeChat DevTools private/local artifacts
+miniprogram/project.private.config.json
+miniprogram/node_modules/
+miniprogram/dist/
+miniprogram/.miniprogram/
+
 # 不忽略 docs/prototypes 与 frontend/prototype：原型图片需要纳入版本控制。

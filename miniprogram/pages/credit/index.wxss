@@ -1,0 +1,2 @@
+.event-action { margin-top: 14rpx; }
+.rule-list > view { margin-bottom: 6rpx; }

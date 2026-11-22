@@ -1,0 +1,48 @@
+<view class="page">
+  <view class="hero">
+    <view class="hero-title">确认预约</view>
+    <view class="hero-subtitle">提交后进入待审批；空位与权限由服务端在事务中重新校验。</view>
+  </view>
+
+  <view wx:if="{{success}}" class="card">
+    <view class="empty-icon success-text">✓</view>
+    <view class="card-title">预约已提交</view>
+    <view class="reservation-meta">预约号：{{success.id}}</view>
+    <view class="reservation-meta">状态：待审批（PENDING）</view>
+    <view class="notice notice-success">请留意审批结果。审批通过后，在预约开始前 15 分钟至开始后 15 分钟内完成签到。</view>
+    <button class="btn btn-block" bindtap="viewReservations">查看我的预约</button>
+  </view>
+
+  <block wx:else>
+    <view class="card">
+      <view class="reservation-title">{{venueName || '正在加载场地'}}</view>
+      <view class="reservation-meta">{{date}}　{{start}}—{{end}}</view>
+      <view class="reservation-meta">场地容量：{{capacityLimit}} 人</view>
+    </view>
+    <view class="card">
+      <view class="field">
+        <text class="label">预约用途 *</text>
+        <textarea class="textarea" value="{{purpose}}" bindinput="onPurpose" maxlength="200" placeholder="例如：专业基础实践小组讨论" />
+      </view>
+      <view class="field">
+        <text class="label">使用人数 *</text>
+        <input class="input" type="number" value="{{capacity}}" bindinput="onCapacity" placeholder="不能超过场地容量" />
+      </view>
+      <view class="field">
+        <text class="label">联系电话 *</text>
+        <input class="input" type="number" maxlength="11" value="{{phone}}" bindinput="onPhone" placeholder="仅用于本次预约联系" />
+      </view>
+      <view class="notice">手机号仅用于预约履约；页面不得展示他人完整手机号，正式后端须按权限脱敏。</view>
+      <view wx:if="{{error}}" class="notice notice-danger">{{error}}</view>
+      <button class="btn btn-block" loading="{{submitting}}" disabled="{{submitting || !venueName}}" bindtap="submit">确认提交预约</button>
+    </view>
+    <view class="card rule-list">
+      <view class="card-title">提交前请确认</view>
+      <view>· 起止时间按 30 分钟对齐，单次 30—120 分钟。</view>
+      <view>· 只能预约未来 168 小时内且未开始的时段。</view>
+      <view>· 维护窗口和 PENDING／APPROVED／CHECKED_IN 均占用。</view>
+      <view>· 开始前可取消；停权期间不能创建新预约。</view>
+    </view>
+    <button class="btn btn-plain btn-block" bindtap="backSearch">返回重新选择</button>
+  </block>
+</view>

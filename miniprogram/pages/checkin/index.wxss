@@ -1,0 +1,2 @@
+.manual-field { margin-top: 26rpx; }
+.candidate { cursor: pointer; }

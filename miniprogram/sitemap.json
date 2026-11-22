@@ -1,0 +1,8 @@
+{
+  "desc": "仅允许公开查询页参与内容索引；个人预约、签到、申诉和信用页面不参与索引。小程序能否被微信搜索到仍以正式发布和平台索引为准。",
+  "rules": [
+    { "action": "allow", "page": "pages/search/index" },
+    { "action": "allow", "page": "pages/booking/index" },
+    { "action": "disallow", "page": "*" }
+  ]
+}

@@ -1,0 +1,53 @@
+<view class="page">
+  <view class="hero">
+    <view class="hero-title">扫码签到</view>
+    <view class="hero-subtitle">本人 · 本场地 · 已审批 · 动态二维码 · 有效签到窗口</view>
+  </view>
+  <view wx:if="{{loading}}" class="loading">正在读取预约…</view>
+  <block wx:else>
+    <view wx:if="{{reservation}}" class="card">
+      <view class="row">
+        <view class="reservation-title grow">{{reservation.venueName}}</view>
+        <text class="status-tag tag-{{reservation.statusTone}}">{{reservation.statusText}}</text>
+      </view>
+      <view class="reservation-meta">{{reservation.displayDate}}　{{reservation.timeRange}}</view>
+      <view class="reservation-id">{{reservation.id}}</view>
+    </view>
+    <view wx:if="{{success}}" class="notice notice-success">签到成功，状态已更新为 CHECKED_IN。请在预约时段内正常使用场地。</view>
+    <block wx:if="{{reservation && !success}}">
+      <view class="card">
+        <view class="card-title">扫描本场地二维码</view>
+        <view class="section-subtitle">Mock 演示码格式：ZHIYUE:场地编号:任意随机串，例如 ZHIYUE:V01:demo。正式模式必须由服务端校验动态二维码。</view>
+        <button class="btn btn-block" bindtap="scan">调用微信扫码</button>
+        <view class="field manual-field">
+          <text class="label">开发者工具无法扫码时手动输入</text>
+          <input class="input" value="{{code}}" bindinput="onCode" placeholder="ZHIYUE:V01:demo" />
+        </view>
+        <view class="notice">签到窗口为 [start-15min,start+15min)。到截止时刻仍未签到将自动记爽约，不能由页面绕过。</view>
+        <view wx:if="{{error}}" class="notice notice-danger">{{error}}</view>
+        <button class="btn btn-success btn-block" loading="{{submitting}}" bindtap="submit">确认签到</button>
+      </view>
+    </block>
+    <view wx:if="{{!reservation && candidates.length}}" class="card">
+      <view class="card-title">选择待签到预约</view>
+      <view wx:for="{{candidates}}" wx:key="id" class="candidate" data-id="{{item.id}}" bindtap="select">
+        <view class="row">
+          <view class="grow">
+            <view class="reservation-title">{{item.venueName}}</view>
+            <view class="reservation-meta">{{item.displayDate}} {{item.timeRange}}</view>
+          </view>
+          <view class="link">选择</view>
+        </view>
+      </view>
+    </view>
+    <view wx:if="{{!reservation && !candidates.length}}" class="card empty">
+      <text class="empty-icon">□</text>
+      <view>没有可签到的已审批预约</view>
+    </view>
+    <view wx:if="{{error && !reservation}}" class="notice notice-danger">{{error}}</view>
+    <view class="actions">
+      <button wx:if="{{reservation}}" class="btn btn-plain" bindtap="openActions">查看订单</button>
+      <button class="btn btn-secondary" bindtap="goList">返回我的预约</button>
+    </view>
+  </block>
+</view>

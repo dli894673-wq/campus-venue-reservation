@@ -1,0 +1,3 @@
+.tabs-scroll { width: 100%; margin-bottom: 4rpx; }
+.empty-action { margin-top: 26rpx; }
+.actions { align-items: center; }

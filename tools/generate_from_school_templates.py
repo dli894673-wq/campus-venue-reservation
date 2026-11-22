@@ -27,6 +27,18 @@ BLUE = "1D4ED8"
 HEADER_FILL = "EFF3FA"
 ALT_FILL = "F8FAFC"
 MUTED = "64748B"
+COURSE_NAME = "专业基础实践"
+INSTRUCTOR = "惠勇"
+COLLEGE = "计算机学院"
+MAJOR = "软件工程"
+CLASS_NAME = "软件工程A班"
+GROUP_NAME = "第10086组"
+MEMBERS = [
+    ("李瀛环", "组长", "进度与集成；规则卡；项目概述与业务约束", "8"),
+    ("范宸嘉", "组员", "权限矩阵；验收用例；非功能指标与测试", "8"),
+    ("刘敏煌", "组员", "小程序 6 页与后台 6 页原型；AI 找位交互", "8"),
+    ("林安庆", "组员", "Git 仓库；README；规则参考实现与验证", "8"),
+]
 
 
 def set_run(run, font="宋体", size=12, bold=False, color=BODY):
@@ -152,7 +164,7 @@ def clear_body(doc):
 def set_core(doc, title):
     doc.core_properties.title = f"{PROJECT_NAME}—{title}"
     doc.core_properties.subject = "专业基础实践作业一"
-    doc.core_properties.author = "4 人课程项目小组（姓名待填写）"
+    doc.core_properties.author = f"{CLASS_NAME}{GROUP_NAME}：{'、'.join(member[0] for member in MEMBERS)}"
     doc.core_properties.keywords = "智约,业务规则,需求说明书,权限,验收用例,AI找位"
 
 
@@ -162,7 +174,7 @@ def generate_rule_card():
     replace_paragraph(doc.paragraphs[0], "附件 A　业务规则卡确认单", "黑体", 16, True, DARK)
     replace_paragraph(doc.paragraphs[1], "对应作业：作业一　填写时点：第 1 周课上当场填写　小组人数：4 人", "宋体", 12, False, BODY)
     basic = doc.tables[0]
-    values = ["【24 级软件工程＿＿班】", "第【待填】组", PROJECT_NAME, "2026 年 11 月 22 日"]
+    values = [CLASS_NAME, GROUP_NAME, PROJECT_NAME, "2026 年 11 月 22 日"]
     for row, value in zip(basic.rows[1:], values):
         set_cell(row.cells[1], value, 11)
     params = doc.tables[1]
@@ -176,8 +188,8 @@ def generate_rule_card():
     signatures = doc.tables[2]
     resize_rows(signatures, 5)
     for i, row in enumerate(signatures.rows[1:]):
-        set_cell(row.cells[0], "组长" if i == 0 else "组员", 10)
-        set_cell(row.cells[1], f"【成员 {'ABCD'[i]} 姓名】", 10)
+        set_cell(row.cells[0], MEMBERS[i][1], 10)
+        set_cell(row.cells[1], MEMBERS[i][0], 10)
         set_cell(row.cells[2], "【待填学号】", 10)
         set_cell(row.cells[3], "【本人签字】", 10)
     replace_paragraph(doc.paragraphs[9], "本组共 4 人。姓名、学号须与《小组分工与贡献表》一致，并由本人签字确认。", "宋体", 10.5, False, MUTED)
@@ -191,34 +203,29 @@ def generate_contribution():
     set_core(doc, "小组分工与贡献表")
     replace_paragraph(doc.paragraphs[1], "「智约」项目　小组分工与贡献表", "黑体", 16, True, DARK)
     replace_paragraph(doc.paragraphs[2], "对应作业：作业一首次提交，作业四更新终版　用途：计算个人系数　小组人数：4 人", "宋体", 12, False, BODY)
-    members = [
-        ("A", "组长", "进度与集成；规则卡；项目概述与业务约束", "8"),
-        ("B", "组员", "权限矩阵；验收用例；非功能指标与测试", "8"),
-        ("C", "组员", "小程序 6 页与后台 6 页原型；AI 找位交互", "8"),
-        ("D", "组员", "Git 仓库；README；规则参考实现与验证", "8"),
-    ]
+    members = MEMBERS
     table = doc.tables[0]
     resize_rows(table, 5)
-    for row, (letter, role, duty, hours) in zip(table.rows[1:], members):
-        values = [f"【成员 {letter} 姓名】", f"【成员 {letter} 学号】", role, duty, hours]
+    for row, (name, role, duty, hours) in zip(table.rows[1:], members):
+        values = [name, "【待填学号】", role, duty, hours]
         for ci, value in enumerate(values):
             set_cell(row.cells[ci], value, 9)
-    replace_paragraph(doc.paragraphs[4], "说明：计划投入 8 小时/周为四人讨论基线，提交前可按真实计划修改。第 2、3 部分在作业四按可复现 Git 数据和匿名互评结果填写，不预填虚构贡献。", "宋体", 10.5, False, MUTED)
+    replace_paragraph(doc.paragraphs[4], "说明：李瀛环、范宸嘉、刘敏煌、林安庆的计划贡献基线各 25%，计划投入均为 8 小时/周。该比例只表示当前计划分工，不替代作业四按可复现 Git 数据、匿名互评和教师考核形成的个人系数。", "宋体", 10.5, False, MUTED)
     git_table = doc.tables[1]
     resize_rows(git_table, 5)
-    for row, (letter, _, duty, _) in zip(git_table.rows[1:], members):
-        values = [f"【成员 {letter} 姓名】", "", "", duty, "作业四按 Git 复现"]
+    for row, (name, _, duty, _) in zip(git_table.rows[1:], members):
+        values = [name, "", "", duty, "作业四按 Git 复现"]
         for ci, value in enumerate(values):
             set_cell(row.cells[ci], value, 9)
     peer = doc.tables[2]
     resize_rows(peer, 5)
-    for row, (letter, *_rest) in zip(peer.rows[1:], members):
-        for ci, value in enumerate([f"【成员 {letter} 姓名】", "", "", "", ""]):
+    for row, (name, *_rest) in zip(peer.rows[1:], members):
+        for ci, value in enumerate([name, "", "", "", ""]):
             set_cell(row.cells[ci], value, 9)
     coefficient = doc.tables[3]
     resize_rows(coefficient, 5)
-    for row, (letter, *_rest) in zip(coefficient.rows[1:], members):
-        for ci, value in enumerate([f"【成员 {letter} 姓名】", "教师填写", "教师填写", "教师填写", "教师填写"]):
+    for row, (name, *_rest) in zip(coefficient.rows[1:], members):
+        for ci, value in enumerate([name, "教师填写", "教师填写", "教师填写", "教师填写"]):
             set_cell(row.cells[ci], value, 9)
     replace_paragraph(doc.paragraphs[9], "当前仅填写作业一的分工与负责模块。提交次数、增删行数和互评分须在作业四由真实证据生成，并保留统计命令与提交哈希。", "宋体", 10.5, False, MUTED)
     replace_paragraph(doc.paragraphs[10], "四位成员确认：姓名和学号与规则卡一致，职责调整须保留版本记录。", "宋体", 10.5, False, MUTED)
@@ -237,8 +244,8 @@ def generate_requirements():
     replace_paragraph(p, f"{PROJECT_NAME}　需求说明书", "黑体", 16, True, DARK)
     add_para(doc, "对应作业：作业一　课程：专业基础实践　指导教师：惠勇　版本：V1.0　小组人数：4 人", bold=True, indent=False)
     add_template_table(doc, prototypes[0], ["项目", "内容", "项目", "内容"], [
-        ["学院", "计算机学院", "班级/组号", "【24 级软件工程＿＿班】／第【待填】组"],
-        ["小组成员", "【成员 A—D 姓名与学号】", "提交日期", RULE_DATE],
+        ["学院/专业", f"{COLLEGE}／{MAJOR}", "班级/小组", f"{CLASS_NAME}／{GROUP_NAME}"],
+        ["小组成员", "李瀛环、范宸嘉、刘敏煌、林安庆（学号待填）", "提交日期", RULE_DATE],
     ], [2.2, 5.1, 2.2, 5.1], 9.5)
     add_para(doc, "文档说明：本文按学校模板规定的 7 章和附录组织。约束、权限和用例均与附件 A 的本组规则一致；原型单独收录于 docs/04_低保真原型.pdf，正文同时说明全部页面及跳转关系。", 10.5, color=MUTED, indent=False)
 
@@ -352,7 +359,7 @@ def generate_requirements():
         "原型文件：docs/04_低保真原型.pdf；可编辑源文件：docs/04_低保真原型.docx；逐页 PNG：docs/prototypes/。本地预览启动后地址为 http://127.0.0.1:8000，仅用于本机展示，不是课程要求的公有云正式地址。",
         "学校模板：《模板-业务规则卡》《模板-需求说明书》《模板-小组分工与贡献》。课程参考：《专业基础实践》PPT，重点落实三角色、学生端 6 页、管理端 6 模块、AI 找位及其降级边界、Git 可复现和量化验收。",
         "规则与实现参考：同仓库 backend/venue_rules.py 与 backend/test_venue_rules.py。11 个单元测试只是规则冒烟证据，不替代第 5 章 22 条完整验收，也不表示微信小程序、Vue 后台、公有云和数据库事务已经全部实现。",
-        "待补信息：班级、组号、四位成员姓名与学号、本人签字、真实远程仓库 URL，以及后续作业要求的公有云地址。计划分工和每周小时由四位成员确认，Git 贡献与互评在作业四按真实证据填写。",
+        "已填信息：专业基础实践、惠勇、计算机学院软件工程、软件工程A班、第10086组，成员为李瀛环、范宸嘉、刘敏煌、林安庆。待补信息仅为四位学号、本人签字、真实远程仓库 URL，以及后续作业要求的公有云地址。计划贡献基线各 25%，Git 贡献与互评在作业四按真实证据填写。",
     ]
     for text in references:
         add_para(doc, text, indent=False)

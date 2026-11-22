@@ -1,0 +1,33 @@
+{
+  "entryPagePath": "pages/search/index",
+  "pages": [
+    "pages/search/index",
+    "pages/booking/index",
+    "pages/checkin/index",
+    "pages/reservations/index",
+    "pages/actions/index",
+    "pages/credit/index"
+  ],
+  "window": {
+    "navigationBarTitleText": "智约·校园空间",
+    "navigationBarBackgroundColor": "#1D4ED8",
+    "navigationBarTextStyle": "white",
+    "backgroundColor": "#F5F7FB",
+    "backgroundTextStyle": "dark",
+    "enablePullDownRefresh": false
+  },
+  "tabBar": {
+    "color": "#64748B",
+    "selectedColor": "#1D4ED8",
+    "backgroundColor": "#FFFFFF",
+    "borderStyle": "black",
+    "list": [
+      { "pagePath": "pages/search/index", "text": "找空档" },
+      { "pagePath": "pages/reservations/index", "text": "我的预约" },
+      { "pagePath": "pages/credit/index", "text": "信用分" }
+    ]
+  },
+  "style": "v2",
+  "lazyCodeLoading": "requiredComponents",
+  "sitemapLocation": "sitemap.json"
+}
