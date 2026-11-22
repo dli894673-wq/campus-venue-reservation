@@ -83,7 +83,10 @@ Page({
     }
     this.setData({ loading: true, error: '', aiCandidates: [], aiNotice: '', aiFallback: false });
     try {
-      const result = await api.aiQuery(text);
+      const result = await api.aiQuery(text, {
+        date: this.data.date,
+        durationMinutes: this.data.durations[this.data.durationIndex]
+      });
       const durationIndex = Math.max(0, this.data.durations.indexOf(result.durationMinutes));
       this.setData({
         loading: false,

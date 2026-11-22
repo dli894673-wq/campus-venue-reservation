@@ -14,9 +14,14 @@ Thumbs.db
 ~$*.docx
 *.tmp
 
-# Logs and local runtime files
+# Logs, databases, secrets and local runtime files
 *.log
 *.pid
+backend/*.sqlite3
+backend/*.sqlite3-*
+.env
+.env.*
+!.env.example
 
 # WeChat DevTools private/local artifacts
 miniprogram/project.private.config.json

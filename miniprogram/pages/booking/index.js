@@ -1,11 +1,12 @@
 const api = require('../../services/api');
 const rules = require('../../utils/rules');
+const { createRequestId } = require('../../utils/request-id');
 
 Page({
   data: {
     venueId: '', venueName: '', capacityLimit: 0,
     date: '', start: '', end: '',
-    purpose: '', capacity: '1', phone: '',
+    purpose: '', capacity: '1', phone: '', clientRequestId: '',
     submitting: false, error: '', success: null
   },
 
@@ -14,7 +15,8 @@ Page({
       venueId: options.venueId || '',
       date: options.date || '',
       start: options.start || '',
-      end: options.end || ''
+      end: options.end || '',
+      clientRequestId: createRequestId()
     });
     this.loadVenue();
   },
@@ -42,7 +44,8 @@ Page({
       end: this.data.end,
       purpose: this.data.purpose,
       capacity: Number(this.data.capacity),
-      phone: this.data.phone
+      phone: this.data.phone,
+      clientRequestId: this.data.clientRequestId
     };
     const validation = rules.validateBooking(input);
     if (!validation.ok) return this.setData({ error: validation.message });

@@ -1,8 +1,8 @@
 # 「智约」校园共享空间预约平台
 
-课程项目需求与原型仓库，包含六项业务规则卡、14 条编号约束、三角色权限矩阵、22 条验收用例、12 页低保真原型，以及可运行的工程预览骨架。三份提交文档已按学校模板生成，并落实《专业基础实践》PPT 的管理端 6 模块和 AI 找位边界。
+课程项目仓库，包含六项业务规则卡、14 条编号约束、三角色权限矩阵、22 条验收用例、12 页低保真原型、学生端 6 页微信小程序，以及可本地运行的 SQLite REST 后端。三份提交文档已按学校模板生成，并落实《专业基础实践》PPT 的管理端 6 模块和 AI 找位边界。
 
-> 当前范围：需求分析、原型和工程准备。`backend/app.py` 是原型预览/健康检查服务，不是已经完成的正式预约后端。AI 找位、微信小程序、Vue 3 管理端、公有云和数据库事务属于后续实现目标。
+> 当前范围：学校文档、原型、原生微信小程序、Mock/REST 客户端适配和本地 SQLite REST 后端均已有可运行实现与自动测试。`backend/app.py` 仍是独立原型预览服务，预约接口位于 `backend/reservation_api.py`。本地实现不等于生产部署；HTTPS 合法域名、真实微信登录、真机验收、审核发布、搜索收录、Vue 3 管理端和独立调度器仍未完成。
 
 ## 1. 课程与小组信息
 
@@ -13,30 +13,23 @@
 | 学院 / 专业 / 班级 | 计算机学院 / 软件工程 / 软件工程A班 |
 | 小组 | 第10086组 |
 
-| 成员 | 计划角色与主要职责 | 计划投入 | 计划贡献基线 |
-|---|---|---:|---:|
-| 李瀛环 | 组长；进度与集成、规则卡、项目概述与业务约束 | 8 小时/周 | 25% |
-| 范宸嘉 | 组员；权限矩阵、验收用例、非功能指标与测试 | 8 小时/周 | 25% |
-| 刘敏煌 | 组员；小程序与后台原型、AI 找位交互 | 8 小时/周 | 25% |
-| 林安庆 | 组员；Git 仓库、README、规则参考实现与验证 | 8 小时/周 | 25% |
+| 成员 | 学号 | 计划角色与主要职责 | 计划投入 | 计划贡献基线 |
+|---|---|---|---:|---:|
+| 李瀛环 | 2024030202070 | 组长；进度与集成、规则卡、项目概述与业务约束 | 8 小时/周 | 25% |
+| 范宸嘉 | 2024030202025 | 组员；权限矩阵、验收用例、非功能指标与测试 | 8 小时/周 | 25% |
+| 刘敏煌 | 2024030202088 | 组员；小程序与后台原型、AI 找位交互 | 8 小时/周 | 25% |
+| 林安庆 | 2024030202078 | 组员；Git 仓库、README、规则参考实现与验证 | 8 小时/周 | 25% |
 
-以上 25% 是当前计划分工基线，不代替作业四的真实 Git 统计、组内互评和教师个人系数。学号与本人签字仍需补齐；会议纪要和评审记录分别保存在 `docs/会议纪要/`、`docs/评审记录/`，后者只引用真实检查与提交。
+以上 25% 是当前计划分工基线，不代替作业四的真实 Git 统计、组内互评和教师个人系数。四位学号已按用户提供信息填写，本人签字仍需补齐；会议纪要和评审记录分别保存在 `docs/会议纪要/`、`docs/评审记录/`，后者只引用真实检查与提交。
 
 ## 2. Git 仓库地址
 
 - **本地仓库路径**：`C:\Users\Lenovo\Desktop\惠勇\campus-venue-reservation`
 - **本地 Git URL**：`file:///C:/Users/Lenovo/Desktop/惠勇/campus-venue-reservation`
 - **默认主干分支**：`main`
-- **远程仓库地址**：`【待填写真实 Git URL，例如课程 GitLab / GitHub 仓库】`
+- **远程仓库要求**：按 2026-11-22 用户确认，本次不要求创建远程仓库，也不要求填写远程 URL、PR 链接或验证四位成员的远程克隆权限。
 
-未提供远程地址，因此本文件不虚构链接。创建远程仓库后执行：
-
-```powershell
-git remote add origin "<你的真实远程仓库URL>"
-git push -u origin main
-```
-
-如远程已存在，应先执行 `git remote -v`；仅在地址错误时用 `git remote set-url origin "<真实URL>"` 修正。
+当前以真实本地提交哈希和本地新克隆验证作为核验证据，不填写虚构远程地址。
 
 本地初始提交使用明确的小组占位作者。正式协作前请设置真实身份（仅当前仓库）：
 
@@ -51,8 +44,6 @@ git config user.email "<真实邮箱>"
 # 从当前本地仓库克隆（Windows）
 git clone "C:\Users\Lenovo\Desktop\惠勇\campus-venue-reservation"
 
-# 或从小组远程仓库克隆（填写后使用）
-git clone "<你的真实远程仓库URL>"
 cd campus-venue-reservation
 git switch main
 ```
@@ -64,9 +55,21 @@ git switch main
 ### 微信小程序工程
 
 - 源码目录：`miniprogram/`，可直接导入微信开发者工具。
-- 默认使用 `touristappid` 和本地 Mock，仅用于界面与规则演示；不等于已接入正式预约后端。
-- 真机/发布前必须替换真实 AppID，将 `config/index.js` 切换为 `rest`，并配置已加入合法域名的 HTTPS API。
+- 已填写用户确认的小程序 AppID：`wx26eccdf74c0a2424`；默认仍使用本地 Mock，仅用于界面与规则演示，不等于已接入正式预约后端。
+- 真机/发布前必须将 `config/index.js` 切换为 `rest`，并配置已加入合法域名的 HTTPS API；不得把 Mock 数据作为正式服务上传。
 - 导入方法见[微信小程序说明](miniprogram/README.md)，审核与搜索步骤见[发布与搜索指南](docs/微信小程序发布与搜索.md)，后端接口见[REST 契约](docs/miniprogram-api-contract.md)。
+
+### 本地 SQLite REST 后端
+
+```powershell
+# 仅本机开发显式开启；生产必须关闭并使用真实微信 code2session。
+$env:RESERVATION_ALLOW_DEV_LOGIN = "1"
+$env:QR_HMAC_SECRET = py -3 -c "import secrets; print(secrets.token_urlsafe(48))"
+$env:IDEMPOTENCY_HMAC_SECRET = py -3 -c "import secrets; print(secrets.token_urlsafe(48))"
+py -3 backend/reservation_api.py --database "$env:TEMP\campus-reservation-dev.sqlite3" --bind 127.0.0.1 --port 8001 --seed
+```
+
+开发登录码为 `dev:dev-student` / `dev:dev-peer`。默认只监听回环地址，完整配置、二维码和部署边界见[后端说明](backend/README.md)。上述 HTTP 地址不能直接作为微信正式合法域名。
 
 ### Windows 原型预览
 
@@ -98,7 +101,12 @@ python3 backend/app.py --port 8000
 py -3 -m unittest discover -s backend -p "test_*.py" -v
 ```
 
-当前包含 11 个冒烟单元测试，覆盖合法预约、粒度不整除、超时长、相邻/重叠、跨天、预约窗口、维护冲突、时间先后以及签到/自动释放边界。它们不替代需求说明书中的 22 条完整验收用例。
+当前包含 11 个规则单元测试和 30 个真实 HTTP 后端集成测试，共 41 项，覆盖时间边界、鉴权、本人隔离、幂等、事务冲突、签到、爽约、申诉、信用和 AI 降级。`tools/test_miniprogram_rest_integration.py` 另运行实际小程序 REST 客户端到本地后端的 12 个联调场景。它们不替代需求说明书中的 22 条完整验收或真机／生产验收。
+
+```powershell
+py -3 tools/test_miniprogram_rest_integration.py
+py -3 tools/validate_miniprogram.py
+```
 
 ## 4. 六项冻结业务规则
 
@@ -127,7 +135,8 @@ py -3 -m unittest discover -s backend -p "test_*.py" -v
 | 文档与规则自动验证 | [docs/05_验证报告.md](docs/05_验证报告.md) |
 | 微信小程序验证 | [docs/06_微信小程序验证报告.md](docs/06_微信小程序验证报告.md) |
 | 微信开发者工具实测 | [docs/07_微信开发者工具实测记录.md](docs/07_微信开发者工具实测记录.md) |
-| 会议纪要（待确认） | [docs/会议纪要/2026-11-22-需求与小程序启动纪要.md](docs/会议纪要/2026-11-22-需求与小程序启动纪要.md) |
+| REST 后端与客户端联调 | [docs/08_REST后端与客户端联调报告.md](docs/08_REST后端与客户端联调报告.md) |
+| 会议纪要（讨论信息已整理，签名待补） | [docs/会议纪要/2026-11-22-需求与小程序启动纪要.md](docs/会议纪要/2026-11-22-需求与小程序启动纪要.md) |
 | 真实提交与工程评审记录 | [docs/评审记录/2026-11-22-模板与工程验证记录.md](docs/评审记录/2026-11-22-模板与工程验证记录.md) |
 
 需求说明书按学校模板的 **7 章＋附录**编排，不含表格正文不少于 3500 字，包含权限矩阵、C-01～C-14、约束—用例对应表、TC-01～TC-22、学生端 6 页、管理端 6 模块、6 条可度量非功能需求、AI 找位与降级流程。原型 PDF 单独提供 12 页页面截图。学校原模板保存在 `docs/templates/`，未修改用户提供的原文件。
@@ -142,10 +151,12 @@ campus-venue-reservation/
 │   ├── index.html
 │   ├── app.js
 │   └── styles.css
-├── backend/                  # 后端预览服务、规则参考实现与测试
+├── backend/                  # 原型预览、SQLite REST 后端、规则与 HTTP 测试
 │   ├── app.py
+│   ├── reservation_api.py
+│   ├── reservation_service.py
 │   ├── venue_rules.py
-│   └── test_venue_rules.py
+│   └── test_*.py
 ├── docs/                     # 规则卡、需求 DOCX/PDF、分工、原型 PDF/PNG、验证报告
 │   ├── prototypes/
 │   └── templates/            # 三份学校模板的只读副本，供可复现填版
@@ -155,7 +166,7 @@ campus-venue-reservation/
 └── README.md
 ```
 
-前端、后端、文档、部署脚本已分离。正式开发时，可在 `frontend/` 下拆分 `miniprogram/` 与 `admin/`，在 `backend/` 中增加鉴权、数据库、事务和 API 模块。
+前端、后端、文档、部署脚本已分离。小程序通过 `services/api.js` 切换 Mock/REST；本地 REST 后端已实现鉴权、SQLite 事务、唯一占用约束和契约接口。生产部署仍需独立调度、运维监控、管理端审核接口及真实微信账号联调。
 
 ## 7. 分支策略
 
@@ -212,8 +223,8 @@ py -3 tools/validate_assignment.py
 
 ## 9. 提交前必须完成
 
-1. 课程、教师、学院、专业、班级、第10086组及四位姓名已填写；仍需补齐四位学号和本人签字，不得代签。
-2. 小组讨论确认六项参数；规则一旦确认，学期内不得更换。
-3. 按 4 人实际职责和每周计划小时填写分工表；Git 贡献、组内互评和个人系数分别留到作业四和教师考核，不虚构数据，也不再使用百分比占位。
-4. 将本 README 的远程仓库占位替换为真实 URL，并确认 `git clone` 可获取全部文件；正式课程验收还需补充可访问的公有云地址。
-5. 不得删除学校模板的 7 章＋附录、管理端 6 模块或后续考核表；提交前检查 DOCX/PDF 分页。
+1. 课程、教师、学院、专业、班级、第10086组、四位姓名和学号已填写；本人签字仍须分别完成，不得代签。
+2. 六项参数已于 2026-11-22 经全组确认，后续不得更换。
+3. 按 4 人实际职责和每周计划小时填写分工表；Git 贡献、组内互评和个人系数分别留到作业四和教师考核，不虚构数据，也不把计划 25% 当作最终贡献。
+4. 本次不要求远程仓库 URL、PR 或远程克隆权限；保留真实本地提交并验证本地 `git clone`。正式发布仍需补充实际 HTTPS 后端地址和微信发布证据。
+5. 不得删除学校模板的 7 章＋附录、管理端 6 模块或后续考核表；提交前检查 DOCX/PDF 内容与结构，并在 Word/WPS 或 PDF 阅读器完成人工视觉复核。

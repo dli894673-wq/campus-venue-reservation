@@ -34,7 +34,12 @@ function rawRequest(options) {
 let loginPromise = null;
 function ensureSession() {
   const cached = wx.getStorageSync('zhiyue_token');
-  if (cached) return Promise.resolve(cached);
+  const expiresAt = wx.getStorageSync('zhiyue_token_expires_at');
+  if (cached && (!expiresAt || Date.parse(expiresAt) > Date.now() + 5000)) return Promise.resolve(cached);
+  if (cached) {
+    wx.removeStorageSync('zhiyue_token');
+    wx.removeStorageSync('zhiyue_token_expires_at');
+  }
   if (loginPromise) return loginPromise;
   loginPromise = new Promise((resolve, reject) => {
     wx.login({
@@ -45,9 +50,10 @@ function ensureSession() {
         }
         rawRequest({ path: '/api/auth/login', method: 'POST', data: { code: loginResult.code } })
           .then(session => {
-            if (!session || !session.token) throw new ApiError('LOGIN_FAILED', '服务端未返回访问令牌');
-            wx.setStorageSync('zhiyue_token', session.token);
-            resolve(session.token);
+            if (!session || !session.accessToken) throw new ApiError('LOGIN_FAILED', '服务端未返回访问令牌');
+            wx.setStorageSync('zhiyue_token', session.accessToken);
+            wx.setStorageSync('zhiyue_token_expires_at', session.expiresAt || '');
+            resolve(session.accessToken);
           })
           .catch(reject);
       },
@@ -61,7 +67,13 @@ function request(options) {
   if (options.auth === false) return rawRequest(options);
   return ensureSession().then(token => rawRequest(Object.assign({}, options, {
     header: Object.assign({ Authorization: `Bearer ${token}` }, options.header || {})
-  })));
+  }))).catch(error => {
+    if (error && error.status === 401) {
+      wx.removeStorageSync('zhiyue_token');
+      wx.removeStorageSync('zhiyue_token_expires_at');
+    }
+    throw error;
+  });
 }
 
 module.exports = { ApiError, request, ensureSession };

@@ -148,6 +148,12 @@ def main():
     for table in team_doc.tables:
         assert len(table.rows) == 5, "分工/Git/互评/系数表均须为 4 人加表头"
     assert [row.cells[4].text for row in team_doc.tables[0].rows[1:]] == ["8"] * 4
+    student_ids = ("2024030202070", "2024030202025", "2024030202088", "2024030202078")
+    for filename in ("01_业务规则卡确认单.docx", "02_需求说明书.docx", "03_小组分工与贡献表.docx"):
+        text = document_text(documents[filename])
+        for student_id in student_ids:
+            assert student_id in text, (filename, student_id)
+        assert "【待填学号】" not in text, filename
 
     srs = documents["02_需求说明书.docx"]
     paragraph_texts = [p.text for p in srs.paragraphs]
@@ -161,7 +167,7 @@ def main():
     permission_table = next(t for t in srs.tables if headers(t) == ["数据对象", "学生", "场地管理员", "学院管理员", "说明"])
     assert len(constraint_table.rows) == 15 and len(case_table.rows) == 23 and len(permission_table.rows) == 9
     ok("学校模板与正文", f"7 章＋附录顺序正确；需求正文不含表格 {non_table_count} 字（≥3500）；约束/用例/权限表行数正确")
-    ok("四人与模板表格", "规则卡为组长+3 组员；分工、Git、互评和教师系数表均为 4 人，后续贡献栏未虚构")
+    ok("四人与模板表格", "规则卡为组长+3 组员；三份文档均含四位实名学号；分工、Git、互评和教师系数表均为 4 人，后续贡献栏未虚构")
 
     # 页面设置与学校模板一致，生成器只使用其样式和表格，不改模板原文件。
     template_pairs = [
@@ -181,9 +187,9 @@ def main():
     ok("PDF 交付", f"需求说明书 PDF {srs_pages} 页；原型 PDF {prototype_pages} 页；签名和页数检查通过")
 
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
-    for term in ("file:///C:/Users/Lenovo/Desktop/惠勇/campus-venue-reservation", "main", "feat/s1-slot-model", "git clone", "远程仓库地址", "12 页", "学校模板"):
+    for term in ("file:///C:/Users/Lenovo/Desktop/惠勇/campus-venue-reservation", "main", "feat/s1-slot-model", "git clone", "远程仓库", "12 页", "学校模板"):
         assert term in readme, term
-    ok("README 与工程约定", "包含本地 Git URL、远程待填项、克隆/运行/测试、12 页原型、学校模板和分支策略")
+    ok("README 与工程约定", "包含本地 Git URL、远程要求取消说明、克隆/运行/测试、12 页原型、学校模板和分支策略")
 
     test_run = subprocess.run(
         [sys.executable, "-m", "unittest", "discover", "-s", "backend", "-p", "test_*.py", "-v"],
@@ -192,8 +198,8 @@ def main():
     assert test_run.returncode == 0, test_run.stderr
     match = re.search(r"Ran (\d+) tests?", test_run.stderr)
     test_count = int(match.group(1)) if match else 0
-    assert test_count == 11
-    ok("规则参考实现测试", "11 个单元测试全部通过；不声称 22 条完整验收已在正式系统执行")
+    assert test_count >= 11
+    ok("后端自动测试", f"{test_count} 个单元／接口测试全部通过；不声称 22 条完整验收已在正式部署系统执行")
 
     lines = [
         "# 交付物自动验证报告", "",
@@ -210,10 +216,10 @@ def main():
         f"| docs/02_需求说明书.pdf | {srs_size} |",
         f"| docs/04_低保真原型.pdf | {prototype_size} |",
         "", "## 验证边界", "",
-        "- 22 条验收用例已经设计和追踪检查；正式预约业务尚未完整实现，因此不声称 22 条均已执行。",
-        "- AI 找位、微信小程序、Vue 管理端、公有云与数据库并发控制为需求目标；当前可运行工程仅提供原型预览和规则冒烟测试。",
+        "- 22 条验收用例已经设计和追踪检查；本地 41 项后端测试及 12 项客户端联调不覆盖全部角色和生产环境，因此不声称 22 条均已在正式部署系统执行。",
+        "- 微信小程序、本地 REST 客户端、SQLite 事务和 AI 规则降级已有可运行实现；Vue 管理端、公有云、真实微信登录、独立调度和生产运维仍未完成。",
         "- 内容与结构检查通过；视觉检查未完成。DOCX/PDF 最终分页仍应在本机 Word/WPS 或 PDF 阅读器复核。",
-        "- 课程、教师、学院、专业、班级、小组和姓名已按用户提供信息填写；学号、本人签字、真实远程 Git URL 和公有云地址仍为待填项。",
+        "- 课程、教师、学院、专业、班级、小组、四位姓名和学号已按用户提供信息填写；本人签字与正式部署地址仍待补，远程仓库及远程克隆权限按本次要求取消。",
         "",
     ]
     report = DOCS / "05_验证报告.md"

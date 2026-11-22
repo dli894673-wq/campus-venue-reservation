@@ -34,10 +34,10 @@ MAJOR = "软件工程"
 CLASS_NAME = "软件工程A班"
 GROUP_NAME = "第10086组"
 MEMBERS = [
-    ("李瀛环", "组长", "进度与集成；规则卡；项目概述与业务约束", "8"),
-    ("范宸嘉", "组员", "权限矩阵；验收用例；非功能指标与测试", "8"),
-    ("刘敏煌", "组员", "小程序 6 页与后台 6 页原型；AI 找位交互", "8"),
-    ("林安庆", "组员", "Git 仓库；README；规则参考实现与验证", "8"),
+    ("李瀛环", "2024030202070", "组长", "进度与集成；规则卡；项目概述与业务约束", "8"),
+    ("范宸嘉", "2024030202025", "组员", "权限矩阵；验收用例；非功能指标与测试", "8"),
+    ("刘敏煌", "2024030202088", "组员", "小程序 6 页与后台 6 页原型；AI 找位交互", "8"),
+    ("林安庆", "2024030202078", "组员", "Git 仓库；README；规则参考实现与验证", "8"),
 ]
 
 
@@ -188,9 +188,9 @@ def generate_rule_card():
     signatures = doc.tables[2]
     resize_rows(signatures, 5)
     for i, row in enumerate(signatures.rows[1:]):
-        set_cell(row.cells[0], MEMBERS[i][1], 10)
+        set_cell(row.cells[0], MEMBERS[i][2], 10)
         set_cell(row.cells[1], MEMBERS[i][0], 10)
-        set_cell(row.cells[2], "【待填学号】", 10)
+        set_cell(row.cells[2], MEMBERS[i][1], 10)
         set_cell(row.cells[3], "【本人签字】", 10)
     replace_paragraph(doc.paragraphs[9], "本组共 4 人。姓名、学号须与《小组分工与贡献表》一致，并由本人签字确认。", "宋体", 10.5, False, MUTED)
     output = DOCS / "01_业务规则卡确认单.docx"
@@ -206,14 +206,14 @@ def generate_contribution():
     members = MEMBERS
     table = doc.tables[0]
     resize_rows(table, 5)
-    for row, (name, role, duty, hours) in zip(table.rows[1:], members):
-        values = [name, "【待填学号】", role, duty, hours]
+    for row, (name, student_id, role, duty, hours) in zip(table.rows[1:], members):
+        values = [name, student_id, role, duty, hours]
         for ci, value in enumerate(values):
             set_cell(row.cells[ci], value, 9)
     replace_paragraph(doc.paragraphs[4], "说明：李瀛环、范宸嘉、刘敏煌、林安庆的计划贡献基线各 25%，计划投入均为 8 小时/周。该比例只表示当前计划分工，不替代作业四按可复现 Git 数据、匿名互评和教师考核形成的个人系数。", "宋体", 10.5, False, MUTED)
     git_table = doc.tables[1]
     resize_rows(git_table, 5)
-    for row, (name, _, duty, _) in zip(git_table.rows[1:], members):
+    for row, (name, _student_id, _role, duty, _hours) in zip(git_table.rows[1:], members):
         values = [name, "", "", duty, "作业四按 Git 复现"]
         for ci, value in enumerate(values):
             set_cell(row.cells[ci], value, 9)
@@ -245,7 +245,7 @@ def generate_requirements():
     add_para(doc, "对应作业：作业一　课程：专业基础实践　指导教师：惠勇　版本：V1.0　小组人数：4 人", bold=True, indent=False)
     add_template_table(doc, prototypes[0], ["项目", "内容", "项目", "内容"], [
         ["学院/专业", f"{COLLEGE}／{MAJOR}", "班级/小组", f"{CLASS_NAME}／{GROUP_NAME}"],
-        ["小组成员", "李瀛环、范宸嘉、刘敏煌、林安庆（学号待填）", "提交日期", RULE_DATE],
+        ["小组成员", "李瀛环2024030202070、范宸嘉2024030202025、刘敏煌2024030202088、林安庆2024030202078", "提交日期", RULE_DATE],
     ], [2.2, 5.1, 2.2, 5.1], 9.5)
     add_para(doc, "文档说明：本文按学校模板规定的 7 章和附录组织。约束、权限和用例均与附件 A 的本组规则一致；原型单独收录于 docs/04_低保真原型.pdf，正文同时说明全部页面及跳转关系。", 10.5, color=MUTED, indent=False)
 
@@ -355,11 +355,11 @@ def generate_requirements():
 
     add_heading(doc, "附录 参考资料", 2)
     references = [
-        "Git 仓库（本地可克隆地址）：file:///C:/Users/Lenovo/Desktop/惠勇/campus-venue-reservation；默认分支 main。远程仓库 URL：【待填写真实课程 GitLab/GitHub 地址】，不以虚构链接代替。",
+        "Git 仓库（本地可克隆地址）：file:///C:/Users/Lenovo/Desktop/惠勇/campus-venue-reservation；默认分支 main。按本次课程要求，远程仓库 URL、远程 PR 和成员远程克隆权限不再列为待办，真实本地提交哈希作为当前核验证据。",
         "原型文件：docs/04_低保真原型.pdf；可编辑源文件：docs/04_低保真原型.docx；逐页 PNG：docs/prototypes/。本地预览启动后地址为 http://127.0.0.1:8000，仅用于本机展示，不是课程要求的公有云正式地址。",
         "学校模板：《模板-业务规则卡》《模板-需求说明书》《模板-小组分工与贡献》。课程参考：《专业基础实践》PPT，重点落实三角色、学生端 6 页、管理端 6 模块、AI 找位及其降级边界、Git 可复现和量化验收。",
-        "规则与实现参考：同仓库 backend/venue_rules.py 与 backend/test_venue_rules.py。11 个单元测试只是规则冒烟证据，不替代第 5 章 22 条完整验收，也不表示微信小程序、Vue 后台、公有云和数据库事务已经全部实现。",
-        "已填信息：专业基础实践、惠勇、计算机学院软件工程、软件工程A班、第10086组，成员为李瀛环、范宸嘉、刘敏煌、林安庆。待补信息仅为四位学号、本人签字、真实远程仓库 URL，以及后续作业要求的公有云地址。计划贡献基线各 25%，Git 贡献与互评在作业四按真实证据填写。",
+        "规则与实现参考：同仓库 backend/venue_rules.py、backend/reservation_api.py 和对应测试。11 个规则测试与 30 个后端 HTTP 测试在本地验证通过，小程序到本地 SQLite 后端另有 12 个联调场景；这些证据不替代第 5 章 22 条完整验收，也不表示 Vue 管理端、公有云部署、真机或微信发布已经完成。",
+        "已填信息：专业基础实践、惠勇、计算机学院软件工程、软件工程A班、第10086组，四位成员姓名与学号均已填写。本人签字及后续正式部署地址仍待补；远程仓库与远程克隆权限按本次要求取消。计划贡献基线各 25%，Git 贡献与互评在作业四按真实证据填写。",
     ]
     for text in references:
         add_para(doc, text, indent=False)

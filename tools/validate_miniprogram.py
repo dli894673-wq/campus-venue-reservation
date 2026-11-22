@@ -45,14 +45,14 @@ def main():
     checks.append("6 个页面路由及 24 个页面文件齐全，页面 JSON 与 WXML 结构通过")
 
     project = json.loads((MP / "project.config.json").read_text(encoding="utf-8"))
-    assert project["appid"] == "touristappid", "真实 AppID 尚未提供，不得伪造"
+    assert project["appid"] == "wx26eccdf74c0a2424", "使用用户于 2026-11-22 确认提供的 AppID"
     assert project["compileType"] == "miniprogram"
     sitemap = json.loads((MP / "sitemap.json").read_text(encoding="utf-8"))
     assert sitemap["rules"][-1] == {"action": "disallow", "page": "*"}
     assert sitemap["rules"][0]["page"] == "pages/search/index"
     config = (MP / "config" / "index.js").read_text(encoding="utf-8")
     assert "mode: 'mock'" in config and "https://example.invalid" in config
-    checks.append("项目配置为安全的 touristappid + Mock；公开页/个人页索引边界明确，未虚构发布信息")
+    checks.append("项目使用用户确认的 AppID + 默认 Mock；公开页/个人页索引边界明确，未虚构发布信息")
 
     js_files = sorted(MP.rglob("*.js"))
     for path in js_files:
@@ -79,6 +79,35 @@ def main():
     assert expected_tests == 18, expected_tests
     checks.append("18 个 Node 测试通过：时间/签到规则与 Mock 下单、冲突、取消、申诉、信用、AI 候选")
 
+    rest_contract_test = MP / "tests" / "rest-contract.test.js"
+    rest_contract_count = len(re.findall(r"\btest\(", rest_contract_test.read_text(encoding="utf-8")))
+    result = subprocess.run(
+        [node, "--test", str(rest_contract_test)], cwd=MP,
+        capture_output=True, text=True, encoding="utf-8", errors="replace",
+    )
+    if result.returncode != 0:
+        raise AssertionError(result.stdout + "\n" + result.stderr)
+    assert rest_contract_count == 8, rest_contract_count
+    checks.append("8 个 REST 客户端契约测试通过：accessToken、分页、空档、幂等、qrPayload、信用和 AI query")
+
+    live_integration = subprocess.run(
+        [sys.executable, str(ROOT / "tools" / "test_miniprogram_rest_integration.py"), "--node", node],
+        cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=60,
+    )
+    if live_integration.returncode != 0:
+        raise AssertionError(live_integration.stdout + "\n" + live_integration.stderr)
+    assert "pass 13" in live_integration.stdout, live_integration.stdout
+    checks.append("12 个真实客户端—HTTP—SQLite 联调场景通过：登录、空档、下单、幂等、冲突、取消、签到、申诉、信用、AI 和本人隔离")
+
+    utility_test = ROOT / "tools" / "test_wechat_devtools.py"
+    result = subprocess.run(
+        [sys.executable, str(utility_test)], cwd=ROOT,
+        capture_output=True, text=True, encoding="utf-8", errors="replace",
+    )
+    if result.returncode != 0:
+        raise AssertionError(result.stdout + "\n" + result.stderr)
+    checks.append("开发者工具安全同步与六页日志验证工具通过 5 个 Python 测试")
+
     for required in (ROOT / "docs" / "微信小程序发布与搜索.md", ROOT / "docs" / "miniprogram-api-contract.md", MP / "README.md"):
         assert required.is_file() and required.stat().st_size > 1000, required
     checks.append("导入说明、REST 契约、审核发布与微信搜索指南齐全")
@@ -87,7 +116,7 @@ def main():
         "# 微信小程序验证报告", "",
         "- 验证日期：2026-11-22",
         "- 工程：`miniprogram/`",
-        "- 当前模式：`touristappid + mock`，未声称已发布或已能被微信搜索。",
+        "- 当前模式：用户确认的 AppID + 默认 Mock，未声称已发布或已能被微信搜索。",
         "", "## 通过项", "",
     ]
     lines.extend(f"- [x] {check}。" for check in checks)
@@ -101,7 +130,7 @@ def main():
     ]
     report = ROOT / "docs" / "06_微信小程序验证报告.md"
     report.write_text("\n".join(lines), encoding="utf-8", newline="\n")
-    print(f"PASS: {len(checks)} mini-program groups, {expected_tests} Node tests")
+    print(f"PASS: {len(checks)} mini-program groups, {expected_tests + rest_contract_count} Node unit/contract tests, 12 live integration scenarios, 5 DevTools Python tests")
     print(report.relative_to(ROOT))
 
 
