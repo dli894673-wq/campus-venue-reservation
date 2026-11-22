@@ -145,7 +145,8 @@ def main():
         "",
     ]
     report = DOCS / "05_验证报告.md"
-    report.write_text("\n".join(lines), encoding="utf-8")
+    # 固定 LF，确保 Windows 上重复验证不会改变 Git 工作区状态。
+    report.write_text("\n".join(lines), encoding="utf-8", newline="\n")
     print(f"PASS: {len(checks)} groups, {test_count} unit tests, PDF {page_count} pages")
     print(report.relative_to(ROOT))
 
