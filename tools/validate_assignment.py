@@ -190,7 +190,8 @@ def main():
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
     for term in (
         "file:///C:/Users/Lenovo/Desktop/惠勇/campus-venue-reservation", "main",
-        "feat/s1-slot-model", "git clone", "远程仓库", "12 页", "学校模板",
+        "feat/s1-slot-model", "git clone", "GitHub 公开仓库", "12 页", "学校模板",
+        "https://github.com/dli894673-wq/campus-venue-reservation",
         "```mermaid", "环境变量清单", "常见错误排查", "docs/api.md",
         "database-design.md", "ai-log.md",
     ):
@@ -248,7 +249,7 @@ def main():
         f"- 22 条验收用例已经设计和追踪检查；本地 {test_count} 项后端测试及 12 项客户端联调不覆盖全部角色和生产环境，因此不声称 22 条均已在正式部署系统执行。",
         "- 微信小程序、本地 REST 客户端、SQLite 事务和 AI 规则降级已有可运行实现；Vue 管理端、公有云、真实微信登录、独立调度和生产运维仍未完成。",
         "- 内容与结构检查通过；视觉检查未完成。DOCX/PDF 最终分页仍应在本机 Word/WPS 或 PDF 阅读器复核。",
-        "- 课程、教师、学院、专业、班级、小组、四位姓名和学号已按用户提供信息填写；本人签字与正式部署地址仍待补，远程仓库及远程克隆权限按本次要求取消。",
+        "- 课程、教师、学院、专业、班级、小组、四位姓名和学号已按用户提供信息填写；本人签字与正式部署地址仍待补。2026-12-10 已创建公开 GitHub 仓库 https://github.com/dli894673-wq/campus-venue-reservation；四位成员的远程协作与克隆权限未逐一验证。",
         "",
     ]
     report = DOCS / "05_验证报告.md"

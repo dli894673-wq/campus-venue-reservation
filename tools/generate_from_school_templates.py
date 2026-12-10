@@ -355,11 +355,11 @@ def generate_requirements():
 
     add_heading(doc, "附录 参考资料", 2)
     references = [
-        "Git 仓库（本地可克隆地址）：file:///C:/Users/Lenovo/Desktop/惠勇/campus-venue-reservation；默认分支 main。按本次课程要求，远程仓库 URL、远程 PR 和成员远程克隆权限不再列为待办，真实本地提交哈希作为当前核验证据。",
+        "Git 仓库（公开在线）：https://github.com/dli894673-wq/campus-venue-reservation；本地可克隆地址：file:///C:/Users/Lenovo/Desktop/惠勇/campus-venue-reservation；默认分支 main。2026-12-10 已创建 GitHub 仓库并推送完整历史；远程 PR 和四位成员的远程协作／克隆权限未逐一验证，真实提交哈希作为核验证据。",
         "原型文件：docs/04_低保真原型.pdf；可编辑源文件：docs/04_低保真原型.docx；逐页 PNG：docs/prototypes/。本地预览启动后地址为 http://127.0.0.1:8000，仅用于本机展示，不是课程要求的公有云正式地址。",
         "学校模板：《模板-业务规则卡》《模板-需求说明书》《模板-小组分工与贡献》。课程参考：《专业基础实践》PPT，重点落实三角色、学生端 6 页、管理端 6 模块、AI 找位及其降级边界、Git 可复现和量化验收。",
         "规则与实现参考：同仓库 backend/venue_rules.py、backend/reservation_api.py 和对应测试。11 个规则测试与 34 个后端 HTTP 测试在本地验证通过，小程序到本地 SQLite 后端另有 12 个联调场景；这些证据不替代第 5 章 22 条完整验收，也不表示 Vue 管理端、公有云部署、真机或微信发布已经完成。",
-        "已填信息：专业基础实践、惠勇、计算机学院软件工程、软件工程A班、第10086组，四位成员姓名与学号均已填写。本人签字及后续正式部署地址仍待补；远程仓库与远程克隆权限按本次要求取消。计划贡献基线各 25%，Git 贡献与互评在作业四按真实证据填写。",
+        "已填信息：专业基础实践、惠勇、计算机学院软件工程、软件工程A班、第10086组，四位成员姓名与学号均已填写。本人签字及后续正式部署地址仍待补；公开 GitHub 仓库已创建，四位成员的远程协作与克隆权限未逐一验证。计划贡献基线各 25%，Git 贡献与互评在作业四按真实证据填写。",
     ]
     for text in references:
         add_para(doc, text, indent=False)

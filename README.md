@@ -2,6 +2,8 @@
 
 《专业基础实践》课程项目，任课教师惠勇，计算机学院软件工程专业软件工程A班，第10086组。
 
+**GitHub 公开仓库：** [dli894673-wq/campus-venue-reservation](https://github.com/dli894673-wq/campus-venue-reservation)
+
 本仓库包含学校模板文档、12 页低保真原型、学生端 6 页原生微信小程序，以及可本地运行的 SQLite REST 后端。核心 HTTP 闭环为：**登录 → 场地／空档查询 → 学生预约 → 管理员审批 → 管理员签发动态二维码 → 学生签到 → 自动完成／爽约 → 信用与统计**。另提供 AI 找位 HTTP 适配器、2 秒超时降级和真实客户端联调。
 
 > **交付边界**：本地代码、文档和自动测试可运行；这不等于生产部署。HTTPS 合法域名、真实微信 `code2session` 联调、真机验收、微信审核发布与搜索收录仍未完成。Vue 3 管理端、申诉审核、媒体上传、独立调度器和外部通知投递不在本次已实现范围内，不能用测试夹具或 Mock 冒充这些能力。
@@ -14,7 +16,7 @@
 | 更新版 README | 本文件，含架构图、目录、启动、环境变量、测试与排错 |
 | 接口文档 | [API 参数与响应示例](docs/api.md)，覆盖预约、查询、签到、取消、统计及 AI；详细约束见[冻结契约](docs/miniprogram-api-contract.md) |
 | 数据库设计说明 | [database-design.md](docs/database-design.md)，含 ER 图、表结构、索引、枚举和事务 |
-| AI 使用日志 | [ai-log.md](docs/ai-log.md)，30 条真实记录，含任务、提示词要点、采纳／驳回、问题和证据 |
+| AI 使用日志 | [ai-log.md](docs/ai-log.md)，31 条真实记录，含任务、提示词要点、采纳／驳回、问题和证据 |
 | 学校模板作业 | [业务规则卡](docs/01_业务规则卡确认单.docx)、[需求说明书](docs/02_需求说明书.docx)、[分工与贡献表](docs/03_小组分工与贡献表.docx) |
 | 原型 | [12 页低保真原型 PDF](docs/04_低保真原型.pdf)及[可编辑 DOCX](docs/04_低保真原型.docx) |
 | 验证证据 | [文档验证](docs/05_验证报告.md)、[小程序验证](docs/06_微信小程序验证报告.md)、[REST 联调报告](docs/08_REST后端与客户端联调报告.md) |
@@ -262,8 +264,9 @@ py -3 tools/validate_assignment.py
 - 本地路径：`C:\Users\Lenovo\Desktop\惠勇\campus-venue-reservation`
 - 本地 URL：`file:///C:/Users/Lenovo/Desktop/惠勇/campus-venue-reservation`
 - 默认分支：`main`
-- 当前交付以包含 `.git` 的本地仓库／完整压缩包为准，不填写不可用或虚构的远程 URL。
-- **远程仓库**：本次未创建；本地 Git 地址不能冒充在线 GitHub／GitLab 地址。
+- **GitHub 公开仓库**：https://github.com/dli894673-wq/campus-venue-reservation
+- 本地交付仍保留完整 `.git`；在线仓库地址与本地 Git 地址均已明确区分。
+- 四位成员的 GitHub 协作权限和远程克隆尚未逐一验证，不虚构 PR 或多人协作记录。
 - 分支策略：`main` 主干加短生命周期功能分支，例如 `feat/s1-slot-model`、`fix/booking-window-boundary`；合并前运行完整测试。
 
 ```powershell
@@ -271,7 +274,10 @@ py -3 tools/validate_assignment.py
 git log --oneline --decorate -10
 git status --short --branch
 
-# 从本地仓库再克隆
+# 从 GitHub 克隆
+git clone https://github.com/dli894673-wq/campus-venue-reservation.git
+
+# 或从本地仓库再克隆
 git clone "C:\Users\Lenovo\Desktop\惠勇\campus-venue-reservation"
 ```
 
