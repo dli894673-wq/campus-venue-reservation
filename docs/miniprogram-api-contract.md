@@ -1,6 +1,6 @@
 # 微信小程序后端 REST API 契约
 
-> **状态：本地实现与联调已完成，生产部署未完成。** `backend/reservation_api.py` 和 `reservation_service.py` 已实现本文十项接口，41 项后端测试及 12 项实际小程序客户端—本地 HTTP/SQLite 联调通过。`backend/app.py` 仍是独立原型预览服务。上述证据不代表生产 HTTPS、真实微信 `code2session`、真机、审核或发布已经完成。
+> **状态：本地实现与联调已完成，生产部署未完成。** `backend/reservation_api.py` 和 `reservation_service.py` 已实现本文 14 项接口，45 项后端测试及 12 项实际小程序客户端—本地 HTTP/SQLite 联调通过。`backend/app.py` 仍是独立原型预览服务。上述证据不代表生产 HTTPS、真实微信 `code2session`、真机、审核或发布已经完成。
 >
 > 本文冻结客户端与后续服务端之间的字段和边界；实现前如有变更，应由 4 人小组评审并同步修改客户端、服务端和测试，不得仅靠 mock 静默改变语义。
 
@@ -515,13 +515,56 @@ CHECKED_IN -> COMPLETED
 3. 小程序配置的 `aiTimeout=2000` 是客户端等待预算，网络耗时可能使客户端先超时。客户端本地超时时应停止等待并使用普通规则查询降级；迟到的 AI 响应不得覆盖更新后的用户条件。
 4. 若确定性规则查询也失败，才返回相应的 `503 SERVICE_UNAVAILABLE` 或其他真实错误，不能伪造空候选或成功。
 5. AI 模型不得直接访问审批、取消、签到、申诉、信用修改等写能力；提示词、工具描述和返回内容均不能成为授权依据。服务端可用确定性规则过滤明显非法候选，但最终占用与权限仍以正式接口为准。
-6. 对外部 AI 服务只发送完成找位所需的最少、去标识化偏好；实际使用情况必须与隐私保护指引一致，密钥只保存在服务端。
+6. 对外部 AI 服务只发送完成找位所需的最少、去标识化结构化偏好和真实候选；原始 `query` 不外发，外部解释不原样返回，由服务端生成非授权性说明。实际使用情况必须与隐私保护指引一致，密钥只保存在服务端。
 
 ### 错误
 
 `400 VALIDATION_ERROR` / `INVALID_GRANULARITY` / `DURATION_TOO_LONG`、`401`、`403`、`404 VENUE_NOT_FOUND`（显式偏好场地不存在时）、`429`、`500`、`503`。AI 单独故障优先降级，不直接返回 500。
 
-## 15. 后续后端验收要点
+## 15. `GET /api/statistics/me`
+
+查询本人预约统计快照。需要学生 Bearer token，无请求体、无 Query；不接受 `userId`／`studentId`。完整请求／响应示例见 [api.md](./api.md) 第 7 节。
+
+服务端先在与后续读取相同的事务中物化到期完成／爽约，再返回：
+
+| `data` 字段 | 类型 | 含义 |
+|---|---|---|
+| `userId` | string | token 对应的本人用户 ID |
+| `asOf` | string | 统计快照时刻，显式 `+08:00` |
+| `totalReservations` | integer | 本人全部预约记录数 |
+| `byStatus` | object | 固定包含 `PENDING`、`APPROVED`、`CHECKED_IN`、`REJECTED`、`CANCELLED`、`NO_SHOW`、`COMPLETED` 七个非负整数 |
+| `activeReservations` | integer | 三种占用状态且 `endAt > asOf` 的本人预约数 |
+| `completedMinutes` | integer | 已完成预约的计划时长总和；不是门禁实测时长 |
+| `rollingNoShow` | object | 与信用接口一致的 `{windowDays:30,count,asOf}` |
+| `creditScore` | integer | 同一事务中的本人当前信用分 |
+
+错误：无参数时仍可能发生通用 `401`、`403`、`503`；携带任何 Query 返回 `400 VALIDATION_ERROR`。统计不改变本人数据范围，也不返回他人预约。
+
+## 16. 管理员审批、驳回与动态二维码
+
+以下接口仅允许 `VENUE_ADMIN` 或 `COLLEGE_ADMIN`，学生调用返回 `403 FORBIDDEN`。完整示例见 [api.md](./api.md) 第 4—5 节。
+
+### 16.1 `POST /api/admin/reservations/{id}/approve`
+
+请求体只能为空 JSON `{}`。仅目标预约存在、状态为 `PENDING`、服务器 `now < startAt`、场地开放且无维护冲突时，使用条件更新改为 `APPROVED`，写 `approvedAt`、递增 `version`，并在同事务写审计和 Outbox。成功 `200` 返回完整 Reservation；状态不符或重复审批为 `409 INVALID_STATE_TRANSITION`。
+
+### 16.2 `POST /api/admin/reservations/{id}/reject`
+
+请求体为 `{ "reason": "1—500 字符驳回原因" }`。仅 `PENDING` 可驳回；成功 `200` 后为 `REJECTED`，写 `rejectedAt`、递增版本、释放占用，并将原因写入审计。重复驳回、审批后再驳回均返回 `409 INVALID_STATE_TRANSITION`。
+
+### 16.3 `POST /api/admin/reservations/{id}/check-in-qr`
+
+请求体只能为空 JSON `{}`。仅 `APPROVED` 且服务器当前时刻位于 `[startAt-15min,startAt+15min)` 时签发，返回：
+
+| `data` 字段 | 类型 | 含义 |
+|---|---|---|
+| `reservationId` | string | 目标预约 |
+| `qrPayload` | string | HMAC-SHA256 动态凭证，绑定预约、预约本人、场地、随机数和过期时刻 |
+| `expiresAt` | string | 签发后 300 秒；签到仍须同时满足原签到窗口 |
+
+学生不能签发。过早为 `CHECKIN_NOT_OPEN`，过晚按规则物化爽约后返回 `CHECKIN_EXPIRED`，状态不符为 `INVALID_STATE_TRANSITION`，未配置安全密钥为 `SERVICE_UNAVAILABLE`。二维码签发不等于签到，学生仍须调用第 11 节接口。
+
+## 17. 后续后端验收要点
 
 实现本契约后至少补充以下自动化和真机联调，不以 mock 测试替代：
 

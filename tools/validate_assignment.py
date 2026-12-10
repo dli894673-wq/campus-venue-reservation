@@ -3,6 +3,7 @@
 from pathlib import Path
 from collections import Counter
 import hashlib
+import json
 import re
 import subprocess
 import sys
@@ -187,9 +188,37 @@ def main():
     ok("PDF 交付", f"需求说明书 PDF {srs_pages} 页；原型 PDF {prototype_pages} 页；签名和页数检查通过")
 
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
-    for term in ("file:///C:/Users/Lenovo/Desktop/惠勇/campus-venue-reservation", "main", "feat/s1-slot-model", "git clone", "远程仓库", "12 页", "学校模板"):
+    for term in (
+        "file:///C:/Users/Lenovo/Desktop/惠勇/campus-venue-reservation", "main",
+        "feat/s1-slot-model", "git clone", "远程仓库", "12 页", "学校模板",
+        "```mermaid", "环境变量清单", "常见错误排查", "docs/api.md",
+        "database-design.md", "ai-log.md",
+    ):
         assert term in readme, term
-    ok("README 与工程约定", "包含本地 Git URL、远程要求取消说明、克隆/运行/测试、12 页原型、学校模板和分支策略")
+    ok("README 与工程约定", "包含架构图、目录、启动、环境变量、常见错误、本地 Git、文档导航和分支策略")
+
+    api_text = (DOCS / "api.md").read_text(encoding="utf-8")
+    for term in (
+        "POST /api/reservations", "GET /api/reservations", "/check-in", "/cancel",
+        "/api/statistics/me", "请求参数", "错误码", "```json", "AI 找位",
+    ):
+        assert term in api_text, term
+    json_examples = re.findall(r"```json\s*\n(.*?)\n```", api_text, flags=re.DOTALL)
+    assert len(json_examples) >= 8, len(json_examples)
+    for index, example in enumerate(json_examples, 1):
+        try:
+            json.loads(example)
+        except json.JSONDecodeError as error:
+            raise AssertionError(f"api.md JSON example {index} is invalid: {error}") from error
+    database_text = (DOCS / "database-design.md").read_text(encoding="utf-8")
+    for term in ("reservations", "occupancy_slots", "users", "索引", "BEGIN IMMEDIATE"):
+        assert term in database_text, term
+    ai_log = (DOCS / "ai-log.md").read_text(encoding="utf-8")
+    ai_entries = re.findall(r"^## \d{2}\.", ai_log, flags=re.MULTILINE)
+    assert len(ai_entries) >= 15, len(ai_entries)
+    for field in ("任务", "提示词要点", "采纳或驳回", "发现的问题"):
+        assert ai_log.count(f"**{field}**") >= 15, field
+    ok("新增交付文档", f"API 五组接口/示例/错误码、数据库设计齐全；AI 日志 {len(ai_entries)} 条且必填字段完整")
 
     test_run = subprocess.run(
         [sys.executable, "-m", "unittest", "discover", "-s", "backend", "-p", "test_*.py", "-v"],
@@ -216,7 +245,7 @@ def main():
         f"| docs/02_需求说明书.pdf | {srs_size} |",
         f"| docs/04_低保真原型.pdf | {prototype_size} |",
         "", "## 验证边界", "",
-        "- 22 条验收用例已经设计和追踪检查；本地 41 项后端测试及 12 项客户端联调不覆盖全部角色和生产环境，因此不声称 22 条均已在正式部署系统执行。",
+        f"- 22 条验收用例已经设计和追踪检查；本地 {test_count} 项后端测试及 12 项客户端联调不覆盖全部角色和生产环境，因此不声称 22 条均已在正式部署系统执行。",
         "- 微信小程序、本地 REST 客户端、SQLite 事务和 AI 规则降级已有可运行实现；Vue 管理端、公有云、真实微信登录、独立调度和生产运维仍未完成。",
         "- 内容与结构检查通过；视觉检查未完成。DOCX/PDF 最终分页仍应在本机 Word/WPS 或 PDF 阅读器复核。",
         "- 课程、教师、学院、专业、班级、小组、四位姓名和学号已按用户提供信息填写；本人签字与正式部署地址仍待补，远程仓库及远程克隆权限按本次要求取消。",

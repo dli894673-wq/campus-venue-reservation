@@ -242,6 +242,11 @@ class ReservationRequestHandler(BaseHTTPRequestHandler):
                 page=page, page_size=page_size,
             ))
             return
+        if path == "/api/statistics/me":
+            if query:
+                raise validation("query", "本人统计接口不接受查询参数")
+            self._success(self.service.get_statistics(user))
+            return
         if path == "/api/credit/me":
             if any(key in query for key in ("userId", "studentId")):
                 raise validation("query", "本人信用接口不接受 userId/studentId")
@@ -260,6 +265,27 @@ class ReservationRequestHandler(BaseHTTPRequestHandler):
         user = self._user()
         if path == "/api/reservations":
             self._success(self.service.create_reservation(user, self._body()), status=201, message="预约创建成功")
+            return
+        match = re.fullmatch(r"/api/admin/reservations/([^/]+)/approve", path)
+        if match:
+            reservation_id = self._path_id(match.group(1))
+            self._success(self.service.review_reservation(
+                user, reservation_id, "APPROVE", self._body(),
+            ), message="审批通过")
+            return
+        match = re.fullmatch(r"/api/admin/reservations/([^/]+)/reject", path)
+        if match:
+            reservation_id = self._path_id(match.group(1))
+            self._success(self.service.review_reservation(
+                user, reservation_id, "REJECT", self._body(),
+            ), message="已驳回预约")
+            return
+        match = re.fullmatch(r"/api/admin/reservations/([^/]+)/check-in-qr", path)
+        if match:
+            reservation_id = self._path_id(match.group(1))
+            self._success(self.service.issue_checkin_qr(
+                user, reservation_id, self._body(),
+            ), message="签到二维码签发成功")
             return
         match = re.fullmatch(r"/api/reservations/([^/]+)/cancel", path)
         if match:

@@ -3,7 +3,7 @@
 本目录包含两个互不替代的服务：
 
 - `app.py`：原有的原型预览/健康检查服务，提供 `/api/health` 和 `/api/rules`，保持不修改。
-- `reservation_api.py`：按 `docs/miniprogram-api-contract.md` 第 5—14 节实现的本地 REST 后端原型。仅使用 Python 标准库和 SQLite，不安装第三方依赖。
+- `reservation_api.py`：按 `docs/miniprogram-api-contract.md` 和 `docs/api.md` 实现的本地 REST 后端原型。仅使用 Python 标准库和 SQLite，不安装第三方依赖。
 - `reservation_service.py`：鉴权、二维码、业务状态、事务、信用和 AI 降级的内部服务层。
 - `venue_rules.py`：冻结业务规则的参考实现，REST 服务复用其时间校验和半开区间语义。
 - `test_venue_rules.py`、`test_reservation_api.py`：规则单元测试与真实 HTTP 集成测试。
@@ -20,8 +20,12 @@
 | `POST /api/reservations` | 201 | 创建本人 `PENDING` 预约并立即占用，支持 `clientRequestId` 幂等 |
 | `GET /api/reservations?mine=1` | 200 | 仅本人预约，支持状态、时间范围和分页过滤 |
 | `POST /api/reservations/{id}/cancel` | 200 | 本人、开始前取消，并在事务内释放占用 |
+| `POST /api/admin/reservations/{id}/approve` | 200 | 管理员审批待处理预约，校验角色、场地、维护和开始时间 |
+| `POST /api/admin/reservations/{id}/reject` | 200 | 管理员填写原因并驳回，原子释放占用 |
+| `POST /api/admin/reservations/{id}/check-in-qr` | 200 | 管理员在签到窗口内签发 5 分钟 HMAC 动态二维码 |
 | `POST /api/reservations/{id}/check-in` | 200 | 请求字段为 `qrPayload`，校验 HMAC 动态凭证及签到窗口 |
 | `POST /api/reservations/{id}/appeals` | 201 | 本人爽约订单 48 小时内最多一次 `PENDING` 申诉 |
+| `GET /api/statistics/me` | 200 | 本人七状态数量、有效预约、完成分钟、滚动爽约和信用分 |
 | `GET /api/credit/me` | 200 | 本人信用、滚动 30 天爽约、停权和最近变动 |
 | `POST /api/ai/slot-query` | 200 | 请求字段为 `query`，只返回真实候选及解释，不创建预约 |
 
@@ -49,6 +53,7 @@ py -3 backend/reservation_api.py `
 
 - 学生 `usr_dev_student` / 开发登录码 `dev:dev-student`；
 - 另一学生 `usr_dev_peer` / 开发登录码 `dev:dev-peer`，用于本人隔离测试；
+- 场地管理员 `usr_dev_venue_admin` / 开发登录码 `dev:dev-venue-admin`，用于审批、驳回和二维码签发；
 - 场地 `ven_dev_room`、`ven_dev_lab`；
 - `ven_dev_room` 在种子生成次日 13:00—14:00 的维护窗口。
 
@@ -63,7 +68,7 @@ $headers = @{ Authorization = "Bearer $($login.data.accessToken)" }
 Invoke-RestMethod -Uri "http://127.0.0.1:8001/api/venues" -Headers $headers
 ```
 
-`QR_HMAC_SECRET` 至少 32 字节，只用于受信任服务端签发/校验二维码。动态载荷包含预约、场地、用户、随机数和短期过期时间，使用 HMAC-SHA256；未配置安全密钥时签到返回 `503 SERVICE_UNAVAILABLE`，不会退化为接受未签名凭证。扫码签发端不在本次十个 HTTP 操作范围内，测试通过内部 `QRCodec.issue` 生成真实签名，测试密钥在运行时随机生成。
+`QR_HMAC_SECRET` 至少 32 字节，只用于受信任服务端签发/校验二维码。动态载荷包含预约、场地、预约本人、随机数和短期过期时间，使用 HMAC-SHA256；未配置安全密钥时签发或签到返回 `503 SERVICE_UNAVAILABLE`，不会退化为接受未签名凭证。管理员可通过 `POST /api/admin/reservations/{id}/check-in-qr` 在签到窗口内签发；部分边界测试也通过内部 `QRCodec.issue` 构造凭证，测试密钥均在运行时随机生成。
 
 原预览服务仍可独立运行：
 
@@ -133,7 +138,7 @@ py -3 backend/app.py --port 8000
 py -3 -m unittest discover -s backend -p "test_*.py" -v
 ```
 
-集成测试通过本机真实 HTTP 请求和临时 SQLite 文件覆盖登录/鉴权、token 过期、场地和空档、本人隔离、创建与幂等、全部时间边界、相邻可约、维护/重叠冲突、取消释放、HMAC 签到、自动爽约、完成、申诉、信用/停权、AI 未配置/超时/非法输出降级。另有 10 线程同时竞争同一场地同一重叠区间，验证恰好一个 201、其余均为 `SLOT_CONFLICT` 且数据库只有一个占用。
+当前共 45 项后端测试：11 个规则单元测试、34 个真实 HTTP 集成测试。覆盖登录/鉴权、token 过期、场地和空档、本人隔离、创建与幂等、全部时间边界、相邻可约、维护/重叠冲突、管理员审批/驳回、动态二维码签发、签到、自动爽约、完成、申诉、信用/停权、本人统计，以及 AI 未配置/超时/非法输出降级和真实 HTTP 适配器正常路径。完整主流程测试不直接 SQL 审批。另有 10 线程同时竞争同一场地同一重叠区间，验证恰好一个 201、其余均为 `SLOT_CONFLICT` 且数据库只有一个占用。
 
 所有业务时间由可变注入时钟控制；只有 AI 超时测量使用单调时钟，不依赖当前真实日期。每个测试使用独立临时数据库和运行时随机 QR 密钥。
 
@@ -150,7 +155,7 @@ py -3 tools/test_miniprogram_rest_integration.py
 本交付是可本地运行、可测试的正式语义**原型**，不是已经部署的生产系统：
 
 - 用户已提供 AppID `wx26eccdf74c0a2424`，但未提供云服务器、HTTPS 证书、微信合法 request 域名或 AppSecret；未做微信 `code2session` 真机联调、上传、审核或发布。
-- 未提供管理端审批、驳回、申诉审核接口或独立定时任务；测试夹具直接准备 `APPROVED` 状态，申诉提交不会直接返分或解除停权。
+- 已提供管理员审批、驳回和动态二维码签发的 HTTP API，但没有 Vue 管理界面、管理员列表／场地配置界面、申诉审核接口或独立定时任务。部分边界测试夹具仍直接准备 `APPROVED` 状态；完整主流程另有真实管理员 HTTP 审批测试。申诉提交不会直接返分或解除停权。
 - 未实现媒体上传、Outbox 外部通知投递、生产级限流、监控和密钥管理服务。
-- 外部 AI 服务需按实际供应商协议适配并联调；未配置时只承诺上述确定性规则降级。
+- 外部 AI 服务需按实际供应商协议适配并联调；本机模拟 HTTP 服务的正常 AI 路径已有自动测试，但不代表真实模型供应商验收。未配置时只承诺上述确定性规则降级。
 - 小程序已按同一冻结契约完成 REST 适配及本地 HTTP/SQLite 联调，但仍需 HTTPS 合法域名配置、真实微信登录与真机验收，不能以本地测试替代。

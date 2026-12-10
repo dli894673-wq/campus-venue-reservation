@@ -498,16 +498,17 @@ class ReservationService:
         maintenance_end = maintenance_start + timedelta(hours=1)
         with self.write_transaction() as connection:
             users = (
-                ("usr_dev_student", "开发学生", "dev-student"),
-                ("usr_dev_peer", "开发同学", "dev-peer"),
+                ("usr_dev_student", "开发学生", "dev-student", "STUDENT"),
+                ("usr_dev_peer", "开发同学", "dev-peer", "STUDENT"),
+                ("usr_dev_venue_admin", "开发场地管理员", "dev-venue-admin", "VENUE_ADMIN"),
             )
-            for user_id, display_name, dev_code in users:
+            for user_id, display_name, dev_code, role in users:
                 connection.execute("""
                     INSERT OR IGNORE INTO users(
                         id, display_name, role, active, dev_login_code,
                         credit_score, credit_updated_at, created_at
-                    ) VALUES (?, ?, 'STUDENT', 1, ?, 100, ?, ?)
-                """, (user_id, display_name, dev_code, now_text, now_text))
+                    ) VALUES (?, ?, ?, 1, ?, 100, ?, ?)
+                """, (user_id, display_name, role, dev_code, now_text, now_text))
             venues = (
                 ("ven_dev_room", "创新研讨室", "学生活动中心 201", 8,
                  ["投影", "白板"]),
@@ -619,6 +620,11 @@ class ReservationService:
     def _require_student(user):
         if user["role"] != "STUDENT":
             raise ApiError("FORBIDDEN", "仅学生账号可执行此操作")
+
+    @staticmethod
+    def _require_venue_admin(user):
+        if user["role"] not in ("VENUE_ADMIN", "COLLEGE_ADMIN"):
+            raise ApiError("FORBIDDEN", "仅场地管理员或学院管理员可执行此操作")
 
     # ---- Object mapping and automatic state transitions ----------------
 
@@ -1061,6 +1067,101 @@ class ReservationService:
             ).fetchone()
             return self._reservation_object(row)
 
+    # ---- Venue-admin review and short-lived QR issuance -----------------
+
+    def review_reservation(self, user, reservation_id, decision, body):
+        self._require_venue_admin(user)
+        now = self.now()
+        if decision == "APPROVE" and body:
+            raise validation("body", "审批通过接口只接受空 JSON 对象")
+        reason = require_string(body, "reason", 500) if decision == "REJECT" else None
+        with self.write_transaction() as connection:
+            self._process_due(connection, now)
+            reservation = connection.execute(
+                "SELECT * FROM reservations WHERE id = ?", (reservation_id,),
+            ).fetchone()
+            if reservation is None:
+                raise ApiError("RESERVATION_NOT_FOUND", "预约不存在")
+            if reservation["status"] != "PENDING":
+                raise ApiError("INVALID_STATE_TRANSITION", "仅待审批预约可执行审批或驳回")
+            if decision == "APPROVE":
+                if now >= parse_time(reservation["start_at"]):
+                    raise ApiError("INVALID_STATE_TRANSITION", "预约已开始，不能再审批")
+                venue = self._venue_or_404(connection, reservation["venue_id"])
+                if venue["status"] != "OPEN":
+                    raise ApiError("VENUE_CLOSED", "场地当前关闭，不能审批")
+                maintenance = connection.execute("""
+                    SELECT 1 FROM maintenance_windows
+                    WHERE venue_id = ? AND start_at < ? AND end_at > ? LIMIT 1
+                """, (reservation["venue_id"], reservation["end_at"], reservation["start_at"])).fetchone()
+                if maintenance:
+                    raise ApiError("MAINTENANCE_CONFLICT", "预约与维护窗口重叠，不能审批")
+                changed = connection.execute("""
+                    UPDATE reservations SET status = 'APPROVED', approved_at = ?,
+                        updated_at = ?, version = version + 1
+                    WHERE id = ? AND status = 'PENDING'
+                """, (format_time(now), format_time(now), reservation_id))
+                action, event_type = "RESERVATION_APPROVED", "RESERVATION_APPROVED"
+            else:
+                changed = connection.execute("""
+                    UPDATE reservations SET status = 'REJECTED', rejected_at = ?,
+                        updated_at = ?, version = version + 1
+                    WHERE id = ? AND status = 'PENDING'
+                """, (format_time(now), format_time(now), reservation_id))
+                action, event_type = "RESERVATION_REJECTED", "RESERVATION_REJECTED"
+            if changed.rowcount != 1:
+                raise ApiError("INVALID_STATE_TRANSITION", "预约状态已变化，请刷新")
+            if decision == "REJECT":
+                connection.execute(
+                    "DELETE FROM occupancy_slots WHERE reservation_id = ?", (reservation_id,),
+                )
+            self._audit(
+                connection, action, now, actor=user["id"], reservation_id=reservation_id,
+                details={"reason": reason} if reason is not None else {},
+            )
+            self._outbox(connection, event_type, reservation_id, now)
+            row = connection.execute(
+                "SELECT * FROM reservations WHERE id = ?", (reservation_id,),
+            ).fetchone()
+            return self._reservation_object(row)
+
+    def issue_checkin_qr(self, user, reservation_id, body):
+        self._require_venue_admin(user)
+        if body:
+            raise validation("body", "二维码签发接口只接受空 JSON 对象")
+        now = self.now()
+        late = False
+        with self.write_transaction() as connection:
+            self._process_due(connection, now, exclude_reservation_id=reservation_id)
+            reservation = connection.execute(
+                "SELECT * FROM reservations WHERE id = ?", (reservation_id,),
+            ).fetchone()
+            if reservation is None:
+                raise ApiError("RESERVATION_NOT_FOUND", "预约不存在")
+            if reservation["status"] != "APPROVED":
+                raise ApiError("INVALID_STATE_TRANSITION", "仅已审批预约可签发签到二维码")
+            start = parse_time(reservation["start_at"])
+            if now < start - CHECK_IN_EARLY:
+                raise ApiError("CHECKIN_NOT_OPEN", "签到尚未开放，不能签发二维码")
+            if now >= start + CHECK_IN_LATE:
+                self._mark_no_show(connection, reservation, now)
+                late = True
+            else:
+                expires_at = now + timedelta(seconds=300)
+                credential = self.qr_codec.issue(reservation, reservation["user_id"], now)
+                self._audit(
+                    connection, "CHECKIN_QR_ISSUED", now, actor=user["id"],
+                    reservation_id=reservation_id,
+                )
+                result = {
+                    "reservationId": reservation_id,
+                    "qrPayload": credential,
+                    "expiresAt": format_time(expires_at),
+                }
+        if late:
+            raise ApiError("CHECKIN_EXPIRED", "签到窗口已结束，预约已按规则处理为爽约")
+        return result
+
     # ---- Check-in, no-show appeals and credit ---------------------------
 
     def check_in(self, user, reservation_id, body):
@@ -1195,6 +1296,44 @@ class ReservationService:
                     "reservationId": row["reservation_id"], "appealId": row["appeal_id"],
                     "createdAt": row["created_at"],
                 } for row in changes],
+            }
+
+    def get_statistics(self, user):
+        """Return an owner-scoped reservation snapshot after due-state processing."""
+        self._require_student(user)
+        now = self.now()
+        with self.write_transaction() as connection:
+            self._process_due(connection, now)
+            rows = connection.execute("""
+                SELECT status, start_at, end_at FROM reservations WHERE user_id = ?
+            """, (user["id"],)).fetchall()
+            by_status = {status: 0 for status in RESERVATION_STATUSES}
+            completed_minutes = 0
+            active_reservations = 0
+            for row in rows:
+                by_status[row["status"]] += 1
+                if row["status"] in OCCUPYING_STATUSES and parse_time(row["end_at"]) > now:
+                    active_reservations += 1
+                if row["status"] == "COMPLETED":
+                    completed_minutes += int(
+                        (parse_time(row["end_at"]) - parse_time(row["start_at"])).total_seconds() // 60
+                    )
+            account = connection.execute(
+                "SELECT credit_score FROM users WHERE id = ?", (user["id"],),
+            ).fetchone()
+            return {
+                "userId": user["id"],
+                "asOf": format_time(now),
+                "totalReservations": len(rows),
+                "byStatus": by_status,
+                "activeReservations": active_reservations,
+                "completedMinutes": completed_minutes,
+                "rollingNoShow": {
+                    "windowDays": 30,
+                    "count": self._rolling_no_show_count(connection, user["id"], now),
+                    "asOf": format_time(now),
+                },
+                "creditScore": account["credit_score"],
             }
 
     # ---- AI read-only candidate assistance ------------------------------

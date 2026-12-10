@@ -1,216 +1,294 @@
 # 「智约」校园共享空间预约平台
 
-课程项目仓库，包含六项业务规则卡、14 条编号约束、三角色权限矩阵、22 条验收用例、12 页低保真原型、学生端 6 页微信小程序，以及可本地运行的 SQLite REST 后端。三份提交文档已按学校模板生成，并落实《专业基础实践》PPT 的管理端 6 模块和 AI 找位边界。
+《专业基础实践》课程项目，任课教师惠勇，计算机学院软件工程专业软件工程A班，第10086组。
 
-> 当前范围：学校文档、原型、原生微信小程序、Mock/REST 客户端适配和本地 SQLite REST 后端均已有可运行实现与自动测试。`backend/app.py` 仍是独立原型预览服务，预约接口位于 `backend/reservation_api.py`。本地实现不等于生产部署；HTTPS 合法域名、真实微信登录、真机验收、审核发布、搜索收录、Vue 3 管理端和独立调度器仍未完成。
+本仓库包含学校模板文档、12 页低保真原型、学生端 6 页原生微信小程序，以及可本地运行的 SQLite REST 后端。核心 HTTP 闭环为：**登录 → 场地／空档查询 → 学生预约 → 管理员审批 → 管理员签发动态二维码 → 学生签到 → 自动完成／爽约 → 信用与统计**。另提供 AI 找位 HTTP 适配器、2 秒超时降级和真实客户端联调。
 
-## 1. 课程与小组信息
+> **交付边界**：本地代码、文档和自动测试可运行；这不等于生产部署。HTTPS 合法域名、真实微信 `code2session` 联调、真机验收、微信审核发布与搜索收录仍未完成。Vue 3 管理端、申诉审核、媒体上传、独立调度器和外部通知投递不在本次已实现范围内，不能用测试夹具或 Mock 冒充这些能力。
 
-| 项目 | 内容 |
+## 1. 本次交付物清单
+
+| 要求 | 对应内容 |
 |---|---|
-| 课程 | 专业基础实践 |
-| 任课教师 | 惠勇 |
-| 学院 / 专业 / 班级 | 计算机学院 / 软件工程 / 软件工程A班 |
-| 小组 | 第10086组 |
+| 含 `.git` 的全部代码 | 完整仓库目录；提交历史、分支和配置均保留在 `.git/` |
+| 更新版 README | 本文件，含架构图、目录、启动、环境变量、测试与排错 |
+| 接口文档 | [API 参数与响应示例](docs/api.md)，覆盖预约、查询、签到、取消、统计及 AI；详细约束见[冻结契约](docs/miniprogram-api-contract.md) |
+| 数据库设计说明 | [database-design.md](docs/database-design.md)，含 ER 图、表结构、索引、枚举和事务 |
+| AI 使用日志 | [ai-log.md](docs/ai-log.md)，30 条真实记录，含任务、提示词要点、采纳／驳回、问题和证据 |
+| 学校模板作业 | [业务规则卡](docs/01_业务规则卡确认单.docx)、[需求说明书](docs/02_需求说明书.docx)、[分工与贡献表](docs/03_小组分工与贡献表.docx) |
+| 原型 | [12 页低保真原型 PDF](docs/04_低保真原型.pdf)及[可编辑 DOCX](docs/04_低保真原型.docx) |
+| 验证证据 | [文档验证](docs/05_验证报告.md)、[小程序验证](docs/06_微信小程序验证报告.md)、[REST 联调报告](docs/08_REST后端与客户端联调报告.md) |
 
-| 成员 | 学号 | 计划角色与主要职责 | 计划投入 | 计划贡献基线 |
-|---|---|---|---:|---:|
-| 李瀛环 | 2024030202070 | 组长；进度与集成、规则卡、项目概述与业务约束 | 8 小时/周 | 25% |
-| 范宸嘉 | 2024030202025 | 组员；权限矩阵、验收用例、非功能指标与测试 | 8 小时/周 | 25% |
-| 刘敏煌 | 2024030202088 | 组员；小程序与后台原型、AI 找位交互 | 8 小时/周 | 25% |
-| 林安庆 | 2024030202078 | 组员；Git 仓库、README、规则参考实现与验证 | 8 小时/周 | 25% |
+AI 日志中的“提示词要点”是实际交互的摘要，不冒充逐字原文；本地 Mock、自动测试和模拟 AI HTTP 服务均不等于真实外部服务验收。
 
-以上 25% 是当前计划分工基线，不代替作业四的真实 Git 统计、组内互评和教师个人系数。四位学号已按用户提供信息填写，本人签字仍需补齐；会议纪要和评审记录分别保存在 `docs/会议纪要/`、`docs/评审记录/`，后者只引用真实检查与提交。
+## 2. 架构图
 
-## 2. Git 仓库地址
+```mermaid
+flowchart LR
+    subgraph Client[客户端]
+        MP[微信原生小程序\n6 个学生端页面]
+        Preview[静态原型预览]
+    end
 
-- **本地仓库路径**：`C:\Users\Lenovo\Desktop\惠勇\campus-venue-reservation`
-- **本地 Git URL**：`file:///C:/Users/Lenovo/Desktop/惠勇/campus-venue-reservation`
-- **默认主干分支**：`main`
-- **远程仓库要求**：按 2026-11-22 用户确认，本次不要求创建远程仓库，也不要求填写远程 URL、PR 链接或验证四位成员的远程克隆权限。
+    subgraph Server[Python 标准库 HTTP 服务]
+        API[reservation_api.py\n路由/鉴权/统一 JSON]
+        Service[reservation_service.py\n业务事务/状态机/信用/统计]
+        QR[QRCodec\nHMAC 动态二维码]
+        AI[HttpAICaller\n2 秒预算/结构校验]
+        PreviewSvc[app.py\n静态原型预览]
+        API --> Service
+        Service --> QR
+        Service --> AI
+    end
 
-当前以真实本地提交哈希和本地新克隆验证作为核验证据，不填写虚构远程地址。
+    DB[(SQLite\nWAL + BEGIN IMMEDIATE\n唯一时隙占用)]
+    Admin[场地／学院管理员\n审批/驳回/签发二维码]
+    External[可选外部 AI HTTP 服务]
+    Fallback[确定性规则候选\nAI 不可用时的降级]
 
-本地初始提交使用明确的小组占位作者。正式协作前请设置真实身份（仅当前仓库）：
-
-```powershell
-git config user.name "<真实姓名>"
-git config user.email "<真实邮箱>"
+    MP -->|wx.request / Bearer| API
+    Preview -->|独立预览服务| PreviewSvc
+    Admin -->|管理员 Bearer| API
+    Service --> DB
+    AI -->|最少结构化偏好/真实候选| External
+    AI -.失败/超时/非法输出.-> Fallback
+    Fallback --> Service
 ```
 
-### 克隆
+关键取舍：
 
-```powershell
-# 从当前本地仓库克隆（Windows）
-git clone "C:\Users\Lenovo\Desktop\惠勇\campus-venue-reservation"
+- **SQLite 唯一占用槽**而不是仅靠“先查再插”：将每个预约拆为 30 分钟槽，`(venue_id, slot_start)` 主键保证并发重叠最多一个事务提交。
+- **服务端为唯一权威**：权限、时间窗口、状态、信用和统计均不采用客户端声明。
+- **AI 只有只读找位能力**：原始 query 不外发；外部 AI 只能筛选真实候选，解释由服务端安全生成，最终仍走普通预约事务。
+- **每请求独立数据库连接**：使用 WAL、`BEGIN IMMEDIATE` 和 busy timeout；锁冲突返回可重试的 503，而不是伪造成功。
 
-cd campus-venue-reservation
-git switch main
-```
-
-## 3. 本地运行
-
-要求：Python 3.10 或更高版本。运行预览服务和单元测试不需要安装第三方 Python 包。
-
-### 微信小程序工程
-
-- 源码目录：`miniprogram/`，可直接导入微信开发者工具。
-- 已填写用户确认的小程序 AppID：`wx26eccdf74c0a2424`；默认仍使用本地 Mock，仅用于界面与规则演示，不等于已接入正式预约后端。
-- 真机/发布前必须将 `config/index.js` 切换为 `rest`，并配置已加入合法域名的 HTTPS API；不得把 Mock 数据作为正式服务上传。
-- 导入方法见[微信小程序说明](miniprogram/README.md)，审核与搜索步骤见[发布与搜索指南](docs/微信小程序发布与搜索.md)，后端接口见[REST 契约](docs/miniprogram-api-contract.md)。
-
-### 本地 SQLite REST 后端
-
-```powershell
-# 仅本机开发显式开启；生产必须关闭并使用真实微信 code2session。
-$env:RESERVATION_ALLOW_DEV_LOGIN = "1"
-$env:QR_HMAC_SECRET = py -3 -c "import secrets; print(secrets.token_urlsafe(48))"
-$env:IDEMPOTENCY_HMAC_SECRET = py -3 -c "import secrets; print(secrets.token_urlsafe(48))"
-py -3 backend/reservation_api.py --database "$env:TEMP\campus-reservation-dev.sqlite3" --bind 127.0.0.1 --port 8001 --seed
-```
-
-开发登录码为 `dev:dev-student` / `dev:dev-peer`。默认只监听回环地址，完整配置、二维码和部署边界见[后端说明](backend/README.md)。上述 HTTP 地址不能直接作为微信正式合法域名。
-
-### Windows 原型预览
-
-```powershell
-py -3 backend/app.py --port 8000
-# 也可以执行：./deploy/start.ps1
-```
-
-### macOS / Linux
-
-```bash
-python3 backend/app.py --port 8000
-# 也可以执行：sh deploy/start.sh
-```
-
-启动后访问：
-
-- 原型预览：<http://127.0.0.1:8000>
-- 健康检查：<http://127.0.0.1:8000/api/health>
-- 规则参数：<http://127.0.0.1:8000/api/rules>
-
-停止服务：在运行终端按 `Ctrl+C`。
-
-### 规则测试
-
-在仓库根目录运行：
-
-```powershell
-py -3 -m unittest discover -s backend -p "test_*.py" -v
-```
-
-当前包含 11 个规则单元测试和 30 个真实 HTTP 后端集成测试，共 41 项，覆盖时间边界、鉴权、本人隔离、幂等、事务冲突、签到、爽约、申诉、信用和 AI 降级。`tools/test_miniprogram_rest_integration.py` 另运行实际小程序 REST 客户端到本地后端的 12 个联调场景。它们不替代需求说明书中的 22 条完整验收或真机／生产验收。
-
-```powershell
-py -3 tools/test_miniprogram_rest_integration.py
-py -3 tools/validate_miniprogram.py
-```
-
-## 4. 六项冻结业务规则
-
-| 参数 | 基线值 | 关键口径 |
-|---|---|---|
-| 最小预约粒度 | 30 分钟 | 起止按整点/半点对齐，时长为 30 的整数倍 |
-| 单次最长时长 | 120 分钟 | 30≤end-start≤120 分钟 |
-| 相邻时段 | 0 分钟 | 半开区间 `[start,end)`，首尾相等不冲突 |
-| 提前预约窗口 | 7 天 / 168 小时 | `now<start≤now+168h` |
-| 未签到自动释放 | 开始后 15 分钟 | 到时无有效签到则 `NO_SHOW`、释放并扣 10 分 |
-| 爽约停权 | 30 天内 3 次，停权 7 天 | 停权期间禁止新预约，已有预约不自动取消 |
-
-补充口径：默认开放 08:00—22:00；不得跨自然日；维护窗口禁约；签到窗口 `[start-15min,start+15min)`。完整定义以需求说明书和规则卡为准。
-
-## 5. 交付物导航
-
-| 交付物 | 文件 |
-|---|---|
-| 业务规则卡确认单 | [docs/01_业务规则卡确认单.docx](docs/01_业务规则卡确认单.docx) |
-| 需求说明书 DOCX（学校模板） | [docs/02_需求说明书.docx](docs/02_需求说明书.docx) |
-| 需求说明书 PDF | [docs/02_需求说明书.pdf](docs/02_需求说明书.pdf) |
-| 小组分工与贡献表 | [docs/03_小组分工与贡献表.docx](docs/03_小组分工与贡献表.docx) |
-| 原型截图 PDF | [docs/04_低保真原型.pdf](docs/04_低保真原型.pdf) |
-| 原型可编辑源文档 | [docs/04_低保真原型.docx](docs/04_低保真原型.docx) |
-| 提交前待补信息 | [docs/提交前待补信息.md](docs/提交前待补信息.md) |
-| 文档与规则自动验证 | [docs/05_验证报告.md](docs/05_验证报告.md) |
-| 微信小程序验证 | [docs/06_微信小程序验证报告.md](docs/06_微信小程序验证报告.md) |
-| 微信开发者工具实测 | [docs/07_微信开发者工具实测记录.md](docs/07_微信开发者工具实测记录.md) |
-| REST 后端与客户端联调 | [docs/08_REST后端与客户端联调报告.md](docs/08_REST后端与客户端联调报告.md) |
-| 会议纪要（讨论信息已整理，签名待补） | [docs/会议纪要/2026-11-22-需求与小程序启动纪要.md](docs/会议纪要/2026-11-22-需求与小程序启动纪要.md) |
-| 真实提交与工程评审记录 | [docs/评审记录/2026-11-22-模板与工程验证记录.md](docs/评审记录/2026-11-22-模板与工程验证记录.md) |
-
-需求说明书按学校模板的 **7 章＋附录**编排，不含表格正文不少于 3500 字，包含权限矩阵、C-01～C-14、约束—用例对应表、TC-01～TC-22、学生端 6 页、管理端 6 模块、6 条可度量非功能需求、AI 找位与降级流程。原型 PDF 单独提供 12 页页面截图。学校原模板保存在 `docs/templates/`，未修改用户提供的原文件。
-
-## 6. 目录结构
+## 3. 目录说明
 
 ```text
 campus-venue-reservation/
-├── miniprogram/              # 微信小程序 6 页、Mock/REST 服务层与规则测试
-├── frontend/                 # 前端静态预览与 12 张原型图
-│   ├── prototype/
-│   ├── index.html
-│   ├── app.js
-│   └── styles.css
-├── backend/                  # 原型预览、SQLite REST 后端、规则与 HTTP 测试
-│   ├── app.py
-│   ├── reservation_api.py
-│   ├── reservation_service.py
-│   ├── venue_rules.py
-│   └── test_*.py
-├── docs/                     # 规则卡、需求 DOCX/PDF、分工、原型 PDF/PNG、验证报告
-│   ├── prototypes/
-│   └── templates/            # 三份学校模板的只读副本，供可复现填版
-├── deploy/                   # Windows / POSIX 启动脚本
-├── tools/                    # 文档生成、原型生成、结构验证脚本
-├── .gitignore
+├── .git/                         # 完整本地 Git 配置、对象、分支和提交历史
+├── miniprogram/                  # 微信小程序 6 页、Mock/REST 服务层
+│   ├── pages/                    # search/booking/checkin/reservations/actions/credit
+│   ├── services/                 # api.js 切换 Mock/REST，rest.js 适配契约
+│   ├── utils/                    # 请求、token、幂等 ID 等
+│   ├── tests/                    # 规则、REST 契约与真实客户端联调用例
+│   └── project.config.json       # 已填写用户确认的 AppID
+├── backend/
+│   ├── app.py                    # 独立静态原型预览/健康检查服务
+│   ├── reservation_api.py        # REST HTTP 入口、路由和统一错误响应
+│   ├── reservation_service.py    # SQLite 建表、业务事务、二维码、信用、统计、AI
+│   ├── venue_rules.py            # 六项冻结规则参考实现
+│   └── test_*.py                 # 规则与真实 HTTP 集成测试
+├── frontend/                     # 静态预览与 12 张原型图
+├── docs/
+│   ├── miniprogram-api-contract.md
+│   ├── database-design.md
+│   ├── ai-log.md
+│   ├── 01_业务规则卡确认单.docx / .pdf
+│   ├── 02_需求说明书.docx / .pdf
+│   ├── 03_小组分工与贡献表.docx / .pdf
+│   ├── 04_低保真原型.docx / .pdf
+│   └── templates/                # 学校模板只读副本
+├── deploy/                       # Windows / POSIX 预览启动脚本
+├── tools/                        # 文档生成、联调和交付验证脚本
+├── .gitignore                    # 排除密钥、运行数据库、缓存和临时文件
 └── README.md
 ```
 
-前端、后端、文档、部署脚本已分离。小程序通过 `services/api.js` 切换 Mock/REST；本地 REST 后端已实现鉴权、SQLite 事务、唯一占用约束和契约接口。生产部署仍需独立调度、运维监控、管理端审核接口及真实微信账号联调。
+## 4. 环境要求
 
-## 7. 分支策略
+| 用途 | 要求 |
+|---|---|
+| REST 后端及 Python 测试 | Python 3.10+；只用标准库，无需 `pip install` |
+| 小程序规则／REST 测试 | Node.js 18+（提供 `node:test`） |
+| 小程序界面 | 微信开发者工具，导入 `miniprogram/` |
+| 文档再生成（可选） | `tools/requirements.txt`；日常运行无需安装 |
+| 文档转 PDF（可选） | LibreOffice／LibreOffice Kit；已有 PDF 无需重复导出 |
 
-采用 **main 主干 + 短生命周期功能分支**：
+## 5. 启动步骤
 
-- `main`：始终保持可运行、文档可打开、测试通过；禁止直接提交和强制推送。
-- `feat/s1-slot-model`：时段与规则模型。
-- `feat/s2-booking-flow`：预约、审批、取消状态流。
-- `feat/s3-checkin-credit`：扫码签到、爽约和信用分。
-- `docs/s1-requirements`：需求或原型文档修订。
-- `fix/booking-window-boundary`：明确修复一个问题。
+### 5.1 启动完整 REST 后端（Windows）
 
-命名统一使用小写英文和短横线：`feat/s<迭代号>-<功能>`、`fix/<问题>`、`docs/<主题>`。
-
-### 标准流程
+在仓库根目录打开 PowerShell：
 
 ```powershell
-git switch main
-git pull --ff-only origin main       # 配置远程后执行
-git switch -c feat/s1-slot-model
+# 仅本机开发显式开启；生产必须关闭并使用真实微信登录。
+$env:RESERVATION_ALLOW_DEV_LOGIN = "1"
+$env:QR_HMAC_SECRET = py -3 -c "import secrets; print(secrets.token_urlsafe(48))"
+$env:IDEMPOTENCY_HMAC_SECRET = py -3 -c "import secrets; print(secrets.token_urlsafe(48))"
 
-# 修改后运行测试和文档结构检查
-py -3 -m unittest discover -s backend -p "test_*.py" -v
-
-git add <明确文件>
-git commit -m "feat: implement slot model"
-git push -u origin feat/s1-slot-model
+py -3 backend/reservation_api.py `
+  --database "$env:TEMP\campus-reservation-dev.sqlite3" `
+  --bind 127.0.0.1 --port 8001 --seed
 ```
 
-随后创建 Pull Request / Merge Request，由至少 1 名非作者成员评审；确认测试通过、约束与用例同步更新后再合并。合并后删除已合入功能分支，不在功能分支上长期堆积无关修改。若本地尚未配置远程，可省略 `pull/push`，但不能省略测试与评审。
+看到 `Reservation REST API: http://127.0.0.1:8001` 即启动成功。`--seed` 只写开发数据，不会自动开启开发登录。macOS／Linux 将 `py -3` 换成 `python3`，并自行设置等价环境变量。
 
-### 提交信息约定
+开发账号：
 
-使用 `feat / fix / docs / test / refactor / chore: 简短说明`，例如：
+| 角色 | 开发登录 `code` | 用途 |
+|---|---|---|
+| 学生 | `dev:dev-student` | 预约、查询、签到、取消、申诉、信用、统计、AI |
+| 另一学生 | `dev:dev-peer` | 验证本人数据隔离 |
+| 场地管理员 | `dev:dev-venue-admin` | 审批／驳回、在签到窗口内签发 5 分钟动态二维码 |
 
-- `docs: define six frozen booking rules`
-- `test: cover adjacent slot boundaries`
-- `fix: reject overlapping maintenance window`
+登录和查询示例：
 
-一次提交只做一类内聚修改；不要提交密钥、个人信息、临时 Office 文件或 `__pycache__`。
+```powershell
+$login = Invoke-RestMethod -Method Post `
+  -Uri "http://127.0.0.1:8001/api/auth/login" `
+  -ContentType "application/json; charset=utf-8" `
+  -Body '{"code":"dev:dev-student"}'
+$headers = @{ Authorization = "Bearer $($login.data.accessToken)" }
+Invoke-RestMethod -Uri "http://127.0.0.1:8001/api/venues" -Headers $headers
+```
 
-## 8. 文档与原型再生成（可选）
+管理员登录只需将 `code` 换成 `dev:dev-venue-admin`，并使用管理员 token 调用管理接口。二维码只允许在 `[start-15min,start+15min)` 内签发；完整字段和示例见接口文档。
 
-日常预览不需要此步骤。只有修改 `tools/assignment_data.py` 或原型生成脚本时才需要：
+> `http://127.0.0.1:8001` 仅用于本机开发，不是微信生产合法域名。随机生成的开发密钥应在需要复用同一数据库时保持不变；更换 QR 密钥后旧二维码会失效，更换幂等密钥后历史幂等摘要不可按旧密钥重放，正式环境应使用稳定密钥管理。
+
+### 5.2 导入微信小程序
+
+1. 在微信开发者工具中选择“导入项目”，目录选择本仓库的 `miniprogram/`。
+2. AppID 已填写为用户确认的 `wx26eccdf74c0a2424`。
+3. 默认 `miniprogram/config/index.js` 使用 `mode: "mock"`，便于展示界面，**不代表真实后端验收**。
+4. 本地／生产 REST 联调时改为 `mode: "rest"`，设置 `apiBaseUrl`；生产必须使用真实 HTTPS 合法域名，并关闭后端开发登录。
+5. 详细操作见[小程序说明](miniprogram/README.md)和[发布与搜索指南](docs/微信小程序发布与搜索.md)。
+
+### 5.3 可选：静态原型预览
+
+```powershell
+py -3 backend/app.py --port 8000
+```
+
+访问 <http://127.0.0.1:8000>；健康检查为 `/api/health`，规则参数为 `/api/rules`。该服务与完整 REST 后端 `reservation_api.py` 相互独立。
+
+## 6. 环境变量清单
+
+| 环境变量 | 默认值 | 是否必需 | 说明 |
+|---|---|---|---|
+| `RESERVATION_ALLOW_DEV_LOGIN` | 未设置 | 本地开发需设为 `1` | 仅允许回环地址；生产不得开启 |
+| `RESERVATION_DATABASE` | `backend/reservation.sqlite3` | 否 | SQLite 路径；命令行 `--database` 优先 |
+| `RESERVATION_TOKEN_TTL_SECONDS` | `7200` | 否 | 随机会话有效秒数；数据库只保存 token 哈希 |
+| `QR_HMAC_SECRET` | 未设置 | 签到必需 | 至少 32 字节，签发／校验动态二维码 |
+| `IDEMPOTENCY_HMAC_SECRET` | 未设置 | **启动必填** | 至少 32 字节；保护预约幂等请求摘要 |
+| `WECHAT_APPID` | 未设置 | 真实微信登录必需 | 与 AppSecret 同时配置；AppID 可公开 |
+| `WECHAT_APPSECRET` | 未设置 | 真实微信登录必需 | 只放服务端环境，禁止提交或发给前端 |
+| `AI_SERVICE_URL` | 未设置 | 否 | 外部 AI HTTP JSON 接口；未配置时明确规则降级 |
+| `AI_SERVICE_API_KEY` | 未设置 | 否 | 外部 AI Bearer 密钥，只保存在服务端 |
+
+真实 AppSecret、QR／幂等／AI 密钥、访问 token、SQLite 数据及 `-wal`/`-shm` 文件均不得提交 Git。
+
+## 7. 接口分组
+
+完整参数、响应示例和错误码表见[接口文档](docs/api.md)；状态机与冻结约束见[详细契约](docs/miniprogram-api-contract.md)。
+
+| 分组 | 方法与路径 | 功能 |
+|---|---|---|
+| 登录 | `POST /api/auth/login` | 换取不透明 Bearer token |
+| 查询 | `GET /api/venues` | 场地关键词、开放状态和分页 |
+| 查询 | `GET /api/venues/{id}/slots` | 30 分钟空档、占用、维护和窗口状态 |
+| 预约 | `POST /api/reservations` | 创建 `PENDING`，唯一时隙防并发冲突，支持幂等 |
+| 查询 | `GET /api/reservations?mine=1` | 仅本人列表，状态／时间／分页过滤 |
+| 取消 | `POST /api/reservations/{id}/cancel` | 本人开始前取消并原子释放占用 |
+| 审批 | `POST /api/admin/reservations/{id}/approve` | 管理员将待审批订单改为已审批 |
+| 驳回 | `POST /api/admin/reservations/{id}/reject` | 管理员驳回并释放占用 |
+| 签到 | `POST /api/admin/reservations/{id}/check-in-qr` | 管理员在签到窗口内签发短期二维码 |
+| 签到 | `POST /api/reservations/{id}/check-in` | 学生提交 `qrPayload`，服务端校验并签到 |
+| 申诉 | `POST /api/reservations/{id}/appeals` | 爽约后 48 小时内提交一次待审核申诉 |
+| 统计 | `GET /api/statistics/me` | 本人七状态数量、有效预约、完成分钟、30 天爽约、信用分 |
+| 统计 | `GET /api/credit/me` | 本人信用、停权和最近变动明细 |
+| AI | `POST /api/ai/slot-query` | 真实候选筛选；2 秒超时／非法输出明确降级 |
+
+## 8. 测试与完整闭环验证
+
+在仓库根目录执行：
+
+```powershell
+# 11 个规则测试 + 34 个真实 HTTP 集成测试，共 45 项
+py -3 -m unittest discover -s backend -p "test_*.py" -v
+
+# 实际小程序 REST 客户端 → 本地 HTTP 服务 → SQLite，12 个业务场景
+py -3 tools/test_miniprogram_rest_integration.py
+
+# 小程序规则、契约、真实联调与开发者工具辅助检查
+py -3 tools/validate_miniprogram.py
+
+# 学校文档结构、PDF、规则与后端测试
+py -3 tools/validate_assignment.py
+```
+
+真实 HTTP 集成测试包含一条不直接 SQL 审批的完整主流程：学生创建、管理员审批、管理员签发二维码、学生签到、到期完成和本人统计。另有 10 线程竞争同一重叠时段，验证恰好一个 `201`、其余为 `409 SLOT_CONFLICT`。AI 同时覆盖未配置、2 秒超时、非法／虚构候选、原始秘密不外发、误导文案不背书，以及本机真实 HTTP 模拟服务的正常 `source=AI` 路径。
+
+这些测试使用临时数据库和注入时钟，不会污染开发数据库；本地模拟 AI 不代表已与真实模型供应商联调。
+
+## 9. 六项冻结业务规则
+
+| 参数 | 基线值 | 关键口径 |
+|---|---|---|
+| 最小预约粒度 | 30 分钟 | 起止按整点／半点对齐，时长为 30 的整数倍 |
+| 单次时长 | 30—120 分钟 | 服务端创建事务重验 |
+| 相邻时段 | 0 分钟 | 半开区间 `[start,end)`，首尾相等不冲突 |
+| 提前预约窗口 | 7 天／168 小时 | `now < start ≤ now+168h` |
+| 未签到自动释放 | 开始后 15 分钟 | `NO_SHOW`、释放占用并扣 10 分 |
+| 爽约停权 | 30 天内 3 次，停权 7 天 | 停权期间禁止新预约，已有预约不自动取消 |
+
+默认开放 08:00—22:00，不跨自然日；签到窗口 `[start-15min,start+15min)`；完成加 1 分，信用分限制在 0—100。完整定义以需求说明书、规则卡和 `backend/venue_rules.py` 为准。
+
+## 10. 常见错误排查
+
+| 现象 | 原因 | 处理 |
+|---|---|---|
+| 启动报 `idempotency_secret must contain at least 32 bytes` | 未设置必填幂等密钥 | 按 5.1 设置 `IDEMPOTENCY_HMAC_SECRET` 后重启 |
+| 登录返回 `503 SERVICE_UNAVAILABLE` | 未配置微信且未显式开启开发登录 | 本地设置 `RESERVATION_ALLOW_DEV_LOGIN=1`，使用 `--seed` 和正确 dev code |
+| 签到返回 `503` | 未配置安全 QR 密钥 | 设置至少 32 字节的 `QR_HMAC_SECRET`；不要接受无签名二维码 |
+| `401 UNAUTHORIZED` | 缺少／错误 token，或 dev code 错误 | 重新登录，使用 `Authorization: Bearer <accessToken>` |
+| `401 TOKEN_EXPIRED` | 会话已过期 | 重新调用登录接口，不要延长客户端本地时间绕过 |
+| `403 FORBIDDEN` | 非本人资源或学生调用管理员接口 | 换用正确本人／管理员 token；不要传 `userId` 切换范围 |
+| `403 BOOKING_SUSPENDED` | 账号处于有效停权期 | 查看 `GET /api/credit/me`；客户端不能自行解除 |
+| `409 SLOT_CONFLICT` | 时段已被占用或并发竞争失败 | 重新查询 slots，换时段后用新的业务提交；网络重试保留原幂等键 |
+| `409 CHECKIN_NOT_OPEN` / `CHECKIN_EXPIRED` | 不在签到窗口 | 按服务器时间，在开始前 15 分钟至开始后 15 分钟内签发并签到 |
+| `409 IDEMPOTENCY_KEY_REUSED` | 同一幂等键对应不同预约内容 | 新业务更换 `clientRequestId`；不要复用旧键 |
+| 数据库繁忙返回 `503` | SQLite 锁竞争 | 稍后重试；不要复制正在写入的数据库／WAL 当作备份 |
+| 端口被占用 | 8000／8001 已被其他进程使用 | 使用 `--port 8002` 等空闲端口，并同步客户端地址 |
+| 小程序提示域名不合法 | 正式环境不允许 HTTP／未备案域名 | 本地仅开发者工具使用开发设置；真机／发布配置真实 HTTPS 合法域名 |
+| AI 返回 `AI_UNAVAILABLE` | 未配置或外部服务不可用 | 这是明确的规则降级；需要正常 AI 路径时配置 `AI_SERVICE_URL`／密钥并核对接口协议 |
+| AI 返回 `AI_TIMEOUT` / `AI_INVALID_OUTPUT` | 外部服务超过 2 秒或输出不合规 | 使用规则候选，检查外部服务延迟和 JSON 结构；不会直接创建预约 |
+| `node` 不是命令 | 未安装或未加入 PATH | 安装 Node.js 18+，或向联调脚本传 `--node <node.exe 路径>` |
+| DOCX/PDF 内容不一致 | 修改 DOCX 后未重新导出 PDF | 重新导出并运行 `validate_assignment.py` |
+
+## 11. Git 仓库与复现
+
+- 本地路径：`C:\Users\Lenovo\Desktop\惠勇\campus-venue-reservation`
+- 本地 URL：`file:///C:/Users/Lenovo/Desktop/惠勇/campus-venue-reservation`
+- 默认分支：`main`
+- 当前交付以包含 `.git` 的本地仓库／完整压缩包为准，不填写不可用或虚构的远程 URL。
+- **远程仓库**：本次未创建；本地 Git 地址不能冒充在线 GitHub／GitLab 地址。
+- 分支策略：`main` 主干加短生命周期功能分支，例如 `feat/s1-slot-model`、`fix/booking-window-boundary`；合并前运行完整测试。
+
+```powershell
+# 检查交付包中的 Git 历史
+git log --oneline --decorate -10
+git status --short --branch
+
+# 从本地仓库再克隆
+git clone "C:\Users\Lenovo\Desktop\惠勇\campus-venue-reservation"
+```
+
+生成完整提交包（要求当前 `main` 工作区干净，Git／Node 可用）：
+
+```powershell
+py -3 tools/package_submission.py
+# 如命令不在 PATH：显式传 --git <git.exe> --node <node.exe>
+```
+
+脚本在仓库旁生成 `campus-venue-reservation-submit.zip`，ZIP 根目录为 `campus-venue-reservation/`，包含 `.git` 和历史对象。它会检查 CRC、必要文件和运行产物，再解压执行 `git fsck`、45 项后端测试、26 项 Node 测试、12 个真实客户端联调场景及 5 项开发者工具辅助测试。已有同名文件时会拒绝覆盖，可显式提供新的 `--output` 文件名。
+
+当前提交作者使用小组名称 `第10086组` 和保留的无效邮箱 `course-project@example.invalid`，不冒充个人真实邮箱。后续协作可在当前仓库设置真实姓名与邮箱。学校要求本人签字、实际贡献统计或教师评分时，仍须由相应人员完成，不能由 AI 代签或虚构。
+
+## 12. 学校文档与再生成
+
+三份学校文档由 `tools/generate_from_school_templates.py` 按 `docs/templates/` 中的只读模板副本生成。日常运行不需要再生成；只有修改课程数据、原型或生成脚本时才执行：
 
 ```powershell
 py -3 -m pip install -r tools/requirements.txt
@@ -219,12 +297,11 @@ py -3 tools/generate_documents.py
 py -3 tools/validate_assignment.py
 ```
 
-前三份提交文档由 `tools/generate_from_school_templates.py` 按 `docs/templates/` 中的学校模板填充，`tools/generate_documents.py` 会调用该模板生成器并同时制作原型源文档。`02_需求说明书.pdf` 和 `04_低保真原型.pdf` 分别由同名 DOCX 导出；重新生成 DOCX 后必须同步重新导出 PDF，再运行验证，避免源文档和 PDF 不一致。
+重新生成 DOCX 后必须同步导出 PDF。学校 DOCX/PDF 已做内容与结构检查，但人工视觉复核和本人签字仍需提交人完成；自动检查不能代替打开 Word／WPS／PDF 阅读器检查排版。
 
-## 9. 提交前必须完成
+更多记录：
 
-1. 课程、教师、学院、专业、班级、第10086组、四位姓名和学号已填写；本人签字仍须分别完成，不得代签。
-2. 六项参数已于 2026-11-22 经全组确认，后续不得更换。
-3. 按 4 人实际职责和每周计划小时填写分工表；Git 贡献、组内互评和个人系数分别留到作业四和教师考核，不虚构数据，也不把计划 25% 当作最终贡献。
-4. 本次不要求远程仓库 URL、PR 或远程克隆权限；保留真实本地提交并验证本地 `git clone`。正式发布仍需补充实际 HTTPS 后端地址和微信发布证据。
-5. 不得删除学校模板的 7 章＋附录、管理端 6 模块或后续考核表；提交前检查 DOCX/PDF 内容与结构，并在 Word/WPS 或 PDF 阅读器完成人工视觉复核。
+- [会议纪要](docs/会议纪要/2026-11-22-需求与小程序启动纪要.md)（签名待补）
+- [模板与工程评审记录](docs/评审记录/2026-11-22-模板与工程验证记录.md)
+- [微信开发者工具实测](docs/07_微信开发者工具实测记录.md)
+- [提交前待补信息](docs/提交前待补信息.md)

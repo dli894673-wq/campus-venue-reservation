@@ -19,10 +19,11 @@ import urllib.request
 import uuid
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from tempfile import TemporaryDirectory
 
 from backend.reservation_api import make_server
-from backend.reservation_service import SHANGHAI, ReservationService, format_time
+from backend.reservation_service import HttpAICaller, SHANGHAI, ReservationService, format_time
 
 
 class MutableClock:
@@ -402,6 +403,79 @@ class ReservationAPIIntegrationTest(unittest.TestCase):
             "POST", f"/api/reservations/{started['id']}/cancel", {"reason": "太晚"},
         ))
 
+    def test_complete_http_flow_with_admin_approval_qr_checkin_and_statistics(self):
+        admin = self.login("dev:dev-venue-admin")
+        self.assertEqual("VENUE_ADMIN", admin["user"]["role"])
+        reservation = self.create_booking()
+        self.assert_error(403, "FORBIDDEN", self.api(
+            "POST", f"/api/admin/reservations/{reservation['id']}/approve", {},
+        ))
+        approved = self.api(
+            "POST", f"/api/admin/reservations/{reservation['id']}/approve", {},
+            token=admin["accessToken"],
+        )[1]["data"]
+        self.assertEqual("APPROVED", approved["status"])
+        self.assertIsNotNone(approved["approvedAt"])
+        self.assertEqual(2, approved["version"])
+        self.assert_error(409, "CHECKIN_NOT_OPEN", self.api(
+            "POST", f"/api/admin/reservations/{reservation['id']}/check-in-qr", {},
+            token=admin["accessToken"],
+        ))
+        self.clock.set(self.day.replace(hour=8, minute=45))
+        self.assert_error(403, "FORBIDDEN", self.api(
+            "POST", f"/api/admin/reservations/{reservation['id']}/check-in-qr", {},
+        ))
+        qr = self.api(
+            "POST", f"/api/admin/reservations/{reservation['id']}/check-in-qr", {},
+            token=admin["accessToken"],
+        )[1]["data"]
+        self.assertEqual(reservation["id"], qr["reservationId"])
+        self.assertEqual(
+            format_time(self.day.replace(hour=8, minute=50)), qr["expiresAt"],
+        )
+        checked_in = self.api("POST", f"/api/reservations/{reservation['id']}/check-in", {
+            "qrPayload": qr["qrPayload"],
+        })[1]["data"]
+        self.assertEqual("CHECKED_IN", checked_in["status"])
+        self.assert_error(409, "INVALID_STATE_TRANSITION", self.api(
+            "POST", f"/api/reservations/{reservation['id']}/check-in",
+            {"qrPayload": qr["qrPayload"]},
+        ))
+        self.clock.set(self.day.replace(hour=10))
+        statistics = self.api("GET", "/api/statistics/me")[1]["data"]
+        self.assertEqual(1, statistics["byStatus"]["COMPLETED"])
+        self.assertEqual(60, statistics["completedMinutes"])
+        self.assertEqual(0, statistics["activeReservations"])
+        self.assertEqual(100, statistics["creditScore"])
+
+    def test_admin_rejection_releases_occupancy_and_cannot_be_repeated(self):
+        admin = self.login("dev:dev-venue-admin")
+        reservation = self.create_booking(
+            start=self.day.replace(hour=11), end=self.day.replace(hour=12),
+        )
+        rejected = self.api(
+            "POST", f"/api/admin/reservations/{reservation['id']}/reject",
+            {"reason": "场地临时另有安排"}, token=admin["accessToken"],
+        )[1]["data"]
+        self.assertEqual("REJECTED", rejected["status"])
+        self.assertIsNotNone(rejected["rejectedAt"])
+        self.assertEqual(2, rejected["version"])
+        with self.service.read_connection() as connection:
+            self.assertEqual(0, connection.execute(
+                "SELECT COUNT(*) FROM occupancy_slots WHERE reservation_id = ?",
+                (reservation["id"],),
+            ).fetchone()[0])
+            audit = connection.execute(
+                "SELECT details_json FROM audit_logs WHERE reservation_id = ? AND action = 'RESERVATION_REJECTED'",
+                (reservation["id"],),
+            ).fetchone()
+            self.assertIn("场地临时另有安排", audit["details_json"])
+        self.create_booking(start=self.day.replace(hour=11), end=self.day.replace(hour=12))
+        self.assert_error(409, "INVALID_STATE_TRANSITION", self.api(
+            "POST", f"/api/admin/reservations/{reservation['id']}/reject",
+            {"reason": "重复驳回"}, token=admin["accessToken"],
+        ))
+
     def test_check_in_window_qr_identity_duplicate_and_occupancy(self):
         reservation = self.create_booking(start=self.day.replace(hour=9), end=self.day.replace(hour=9, minute=30))
         self.approve(reservation)
@@ -674,6 +748,101 @@ class ReservationAPIIntegrationTest(unittest.TestCase):
                         self.assertEqual({"code", "message", "data"}, set(payload))
                 finally:
                     connection.close()
+
+    def test_owner_statistics_cover_status_activity_duration_no_show_and_isolation(self):
+        completed = self.create_booking(start=self.day.replace(hour=9), end=self.day.replace(hour=10))
+        missed = self.create_booking(start=self.day.replace(hour=11), end=self.day.replace(hour=12))
+        cancelled = self.create_booking(start=self.day.replace(hour=14), end=self.day.replace(hour=15))
+        self.create_booking(start=self.day.replace(hour=15), end=self.day.replace(hour=16))
+        self.approve(completed)
+        self.approve(missed)
+        self.clock.set(self.day.replace(hour=8, minute=45))
+        self.api("POST", f"/api/reservations/{completed['id']}/check-in", {
+            "qrPayload": self.qr(completed),
+        })
+        self.api("POST", f"/api/reservations/{cancelled['id']}/cancel", {"reason": "计划调整"})
+        self.clock.set(self.day.replace(hour=11, minute=15))
+        status, response = self.api("GET", "/api/statistics/me")
+        self.assertEqual(200, status)
+        data = response["data"]
+        self.assertEqual(self.student["user"]["id"], data["userId"])
+        self.assertEqual(4, data["totalReservations"])
+        self.assertEqual({
+            "PENDING": 1, "APPROVED": 0, "CHECKED_IN": 0, "REJECTED": 0,
+            "CANCELLED": 1, "NO_SHOW": 1, "COMPLETED": 1,
+        }, data["byStatus"])
+        self.assertEqual(1, data["activeReservations"])
+        self.assertEqual(60, data["completedMinutes"])
+        self.assertEqual(1, data["rollingNoShow"]["count"])
+        self.assertEqual(30, data["rollingNoShow"]["windowDays"])
+        self.assertEqual(90, data["creditScore"])
+        self.assertEqual(format_time(self.clock()), data["asOf"])
+        peer = self.api("GET", "/api/statistics/me", token=self.peer["accessToken"])[1]["data"]
+        self.assertEqual(0, peer["totalReservations"])
+        self.assertEqual(100, peer["creditScore"])
+        self.assert_error(400, "VALIDATION_ERROR", self.api(
+            "GET", "/api/statistics/me?userId=usr_dev_peer",
+        ))
+
+    def test_real_http_ai_adapter_happy_path_is_structured_and_private(self):
+        captured = {}
+
+        class AIHandler(BaseHTTPRequestHandler):
+            def do_POST(self):
+                raw = self.rfile.read(int(self.headers["Content-Length"]))
+                payload = json.loads(raw.decode("utf-8"))
+                captured["body"] = payload
+                captured["authorization"] = self.headers.get("Authorization")
+                first = payload["candidates"][0]
+                result = {
+                    "candidates": [dict(first, explanation="外部服务不可信文案")],
+                    "explanation": "外部服务可能错误声称已经预约",
+                }
+                encoded = json.dumps(result, ensure_ascii=False).encode("utf-8")
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json; charset=utf-8")
+                self.send_header("Content-Length", str(len(encoded)))
+                self.end_headers()
+                self.wfile.write(encoded)
+
+            def log_message(self, *args):
+                pass
+
+        ai_server = ThreadingHTTPServer(("127.0.0.1", 0), AIHandler)
+        ai_server.daemon_threads = True
+        ai_thread = threading.Thread(target=ai_server.serve_forever, daemon=True)
+        ai_thread.start()
+        try:
+            host, port = ai_server.server_address[:2]
+            self.service.ai_caller = HttpAICaller(
+                f"http://{host}:{port}/ai", "local-test-ai-key",
+            )
+            status, response = self.api("POST", "/api/ai/slot-query", {
+                "query": f"找一小时场地 Bearer {self.token} 联系13800138000",
+                "date": "2026-11-23", "durationMinutes": 60,
+                "preferredVenueIds": ["ven_dev_room"],
+            })
+        finally:
+            ai_server.shutdown()
+            ai_server.server_close()
+            ai_thread.join(timeout=2)
+        self.assertEqual(200, status)
+        data = response["data"]
+        self.assertFalse(data["degraded"])
+        self.assertIsNone(data["degradeReason"])
+        self.assertEqual("AI", data["source"])
+        self.assertLessEqual(data["aiElapsedMs"], 2000)
+        self.assertEqual("Bearer local-test-ai-key", captured["authorization"])
+        outbound = json.dumps(captured["body"], ensure_ascii=False)
+        self.assertNotIn(self.token, outbound)
+        self.assertNotIn("13800138000", outbound)
+        self.assertNotIn("query", captured["body"])
+        self.assertNotIn("userId", captured["body"])
+        self.assertEqual("2026-11-23", captured["body"]["date"])
+        self.assertEqual(60, captured["body"]["durationMinutes"])
+        self.assertIn("不代表已预约、已审批或已获授权", data["explanation"])
+        self.assertNotIn("外部服务可能错误声称已经预约", json.dumps(data, ensure_ascii=False))
+        self.assertEqual(0, self.api("GET", "/api/reservations?mine=1")[1]["data"]["total"])
 
     def test_ai_unconfigured_returns_only_real_candidates_with_explicit_fallback(self):
         body = {
