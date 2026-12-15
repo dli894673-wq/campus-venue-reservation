@@ -353,7 +353,7 @@ def build():
         add_text(s, x + 0.22, 2.32, 3.35, 0.68, title, size=17, bold=True, color=NAVY)
         add_text(s, x + 0.22, 3.10, 3.35, 1.55, body, size=13, color=INK, spacing=1.08)
     box(s, 0.66, 5.43, 11.88, 1.18, fill=LIGHT_BLUE, line=None)
-    add_text(s, 0.90, 5.62, 11.35, 0.88, "最后一句：我们已经把“能跑”做成了“有规则、有测试、有证据”；下一步是把“有证据”变成“云端可复现”。\n报告 33 页 / PPT 14 页 / 源码 tag a5-archive + 数据库导出", size=14, bold=True, color=NAVY, spacing=1.05)
+    add_text(s, 0.90, 5.62, 11.35, 0.88, "最后一句：我们已经把“能跑”做成了“有规则、有测试、有证据”；下一步是把“有证据”变成“云端可复现”。\n报告 32 页 / PPT 14 页 / 源码 tag a5-archive + 数据库导出", size=14, bold=True, color=NAVY, spacing=1.05)
     add_notes(s, "8:00–9:00。用三件事收束，明确下一步不是口号，而是规则单一来源、生产化验证、证据绑定。")
 
     # 14 appendix

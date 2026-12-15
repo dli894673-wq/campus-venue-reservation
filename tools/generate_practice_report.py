@@ -485,6 +485,13 @@ def assemble(template):
         if child.tag == qn("w:sectPr"):
             continue
         anchor.addprevious(deepcopy(child))
+    # 模板在最后的评分表之后遗留了空段落，打印时会产生空白尾页。只保留
+    # 最后的 sectPr，删除表格后的空段落。
+    body_children = list(main.element.body)
+    last_table_index = max(i for i, child in enumerate(body_children) if child.tag == qn("w:tbl"))
+    for trailing in body_children[last_table_index + 1:]:
+        if trailing.tag == qn("w:p") and not "".join(trailing.itertext()).strip():
+            main.element.body.remove(trailing)
     # 请求 Word 打开时更新域；最终脚本还会显式调用 TOC/Field.Update。
     settings = main.settings.element
     update = settings.find(qn("w:updateFields"))

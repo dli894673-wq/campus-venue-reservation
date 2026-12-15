@@ -22,6 +22,15 @@ try {
     if ($doc.TablesOfContents.Count -gt 0) {
         $doc.TablesOfContents.Item(1).Update()
     }
+    if ($doc.Paragraphs.Count -gt 0) {
+        # Word requires a paragraph after the final table. Make that empty
+        # paragraph tiny so it cannot spill onto a blank trailing page.
+        $last = $doc.Paragraphs.Item($doc.Paragraphs.Count)
+        $last.Range.Font.Size = 1
+        $last.Range.ParagraphFormat.SpaceBefore = 0
+        $last.Range.ParagraphFormat.SpaceAfter = 0
+        $last.Range.ParagraphFormat.LineSpacing = 1
+    }
     $doc.Repaginate()
     $pages = $doc.ComputeStatistics(2)
     if ($pages -gt 50) {
