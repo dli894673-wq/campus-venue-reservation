@@ -1,7 +1,7 @@
 <view class="page">
   <view class="hero">
-    <view class="hero-title">智约</view>
-    <view class="hero-subtitle">校园共享空间预约平台 · 30 分钟粒度 · 单次最长 120 分钟</view>
+    <view class="hero-title">智约校园共享空间预约平台</view>
+    <view class="hero-subtitle">30 分钟粒度 · 单次最长 120 分钟 · 规则可验证的校园预约</view>
   </view>
 
   <view wx:if="{{isMock}}" class="notice notice-warning">当前为本地 Mock 演示，不产生真实预约。正式发布须切换 REST 后端并完成鉴权。</view>

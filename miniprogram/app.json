@@ -9,7 +9,7 @@
     "pages/credit/index"
   ],
   "window": {
-    "navigationBarTitleText": "智约·校园空间",
+    "navigationBarTitleText": "智约校园共享空间预约平台",
     "navigationBarBackgroundColor": "#1D4ED8",
     "navigationBarTextStyle": "white",
     "backgroundColor": "#F5F7FB",
