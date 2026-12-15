@@ -93,6 +93,7 @@ def main():
                 f"{root.name}/docs/11_专业基础实践报告.docx",
                 f"{root.name}/docs/11_专业基础实践报告.pdf",
                 f"{root.name}/docs/12_答辩PPT_第10086组.pptx",
+                f"{root.name}/docs/13_专业基础实践报告.html",
                 f"{root.name}/database/export/zhiyue-demo.sql",
                 f"{root.name}/database/export/zhiyue-demo.manifest.json",
             }
