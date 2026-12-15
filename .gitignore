@@ -11,6 +11,7 @@ Thumbs.db
 
 # Temporary Office/render files
 .dsh-office-*/
+.html-preview*/
 ~$*.docx
 *.tmp
 

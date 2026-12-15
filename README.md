@@ -16,13 +16,14 @@
 | 更新版 README | 本文件，含架构图、目录、启动、环境变量、测试与排错 |
 | 接口文档 | [API 参数与响应示例](docs/api.md)，覆盖预约、查询、签到、取消、统计及 AI；详细约束见[冻结契约](docs/miniprogram-api-contract.md) |
 | 数据库设计说明 | [database-design.md](docs/database-design.md)，含 ER 图、表结构、索引、枚举和事务 |
-| AI 使用日志 | [ai-log.md](docs/ai-log.md)，34 条真实记录，含任务、提示词要点、采纳／驳回、问题和证据 |
+| AI 使用日志 | [ai-log.md](docs/ai-log.md)，35 条真实记录，含任务、提示词要点、采纳／驳回、问题和证据 |
 | 学校模板作业 | [业务规则卡](docs/01_业务规则卡确认单.docx)、[需求说明书](docs/02_需求说明书.docx)、[分工与贡献表](docs/03_小组分工与贡献表.docx) |
 | 原型 | [12 页低保真原型 PDF](docs/04_低保真原型.pdf)及[可编辑 DOCX](docs/04_低保真原型.docx) |
 | 验证证据 | [文档验证](docs/05_验证报告.md)、[小程序验证](docs/06_微信小程序验证报告.md)、[REST 联调报告](docs/08_REST后端与客户端联调报告.md) |
 | 上线审查工作稿 | [上线记录单](docs/09_上线记录单.docx)、[部署与初始化数据记录](docs/10_部署与初始化数据记录.docx)、[体验版验收记录](docs/体验版验收记录.md)；真实证据与待补截图位分开标记 |
 | 最终实践报告 | [Word](docs/11_专业基础实践报告.docx)／[PDF](docs/11_专业基础实践报告.pdf)／[单文件 HTML 版](docs/13_专业基础实践报告.html)，32 页、约 10,500 字，含 AI 帮倒忙与 4 人手写反思区 |
 | 答辩 PPT | [12_答辩PPT_第10086组.pptx](docs/12_答辩PPT_第10086组.pptx)，14 页、9 分钟，备注含时间与讲稿要点 |
+| 软件成果展示 | [14_小程序成果展示.html](docs/14_小程序成果展示.html)，单文件交互 Mock，支持三角色、六类页面与五步流程演示 |
 | 源码归档 | Git 标签 `a5-archive`、独立 ZIP 与[数据库导出](database/export/zhiyue-demo.sql) |
 
 AI 日志中的“提示词要点”是实际交互的摘要，不冒充逐字原文；本地 Mock、自动测试和模拟 AI HTTP 服务均不等于真实外部服务验收。
@@ -323,6 +324,7 @@ py -3 tools/validate_assignment.py
 
 - 实践报告：[Word](docs/11_专业基础实践报告.docx) / [PDF](docs/11_专业基础实践报告.pdf) / [离线 HTML](docs/13_专业基础实践报告.html)。基于学校 `.doc` 模板生成，保留封面、目录和教师评分页；正文 32 页，含 7 章、AI 帮倒忙及 4 页独立手写反思区。HTML 为自包含单文件，可离线打开、打印或导出 PDF。
 - 答辩 PPT：[14 页 9 分钟版本](docs/12_答辩PPT_第10086组.pptx)，每页备注含时间段和讲稿提示。
+- 软件成果展示：[小程序交互式 HTML 展示](docs/14_小程序成果展示.html)，可在浏览器内演示学生、场地管理员、学院管理员的页面与状态流转；数据为内存 Mock，刷新重置。
 - 现场边界演示：`py -3 tools/defense_demo.py`，11 个规则边界断言，不写数据库。
 - 数据库导出：[zhiyue-demo.sql](database/export/zhiyue-demo.sql) 与 [manifest](database/export/zhiyue-demo.manifest.json)，由当前 SQLite 服务和开发种子实际生成。
 - 归档标签：`a5-archive`；归档 ZIP 保留 `.git`、全部源码文档和数据库文本导出。

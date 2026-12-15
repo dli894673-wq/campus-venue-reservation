@@ -1,0 +1,472 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>智约校园共享空间预约平台｜软件成果展示</title>
+<style>
+:root{--navy:#14213d;--navy2:#1e3a5f;--blue:#2f6fed;--cyan:#45c4d6;--cyan-dark:#168896;--gold:#f2b84b;--coral:#d86448;--green:#2a9d8f;--paper:#f5f2ea;--ink:#1f2937;--muted:#667085;--line:#d9dee8;--white:#fff;--red:#c43f35}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--paper);color:var(--ink);font-family:"Microsoft YaHei","PingFang SC","Segoe UI",Arial,sans-serif;line-height:1.7}
+button,input,select,textarea{font:inherit}button{cursor:pointer}a{color:var(--blue)}
+.topbar{position:sticky;top:0;z-index:60;background:rgba(20,33,61,.97);color:#fff;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 28px;box-shadow:0 4px 18px rgba(0,0,0,.15)}.brand{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:.03em}.brand-dot{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,var(--cyan),var(--blue));display:grid;place-items:center;font-size:15px}.nav-actions{display:flex;gap:8px;flex-wrap:wrap}.nav-actions a,.nav-actions button{border:1px solid rgba(255,255,255,.28);border-radius:999px;padding:6px 13px;background:transparent;color:#fff;text-decoration:none;font-size:13px}.nav-actions a:hover{background:rgba(255,255,255,.1)}
+.hero{background:linear-gradient(130deg,#14213d 0%,#1a3655 58%,#235d73 100%);color:#fff;overflow:hidden;position:relative}.hero:before{content:"";position:absolute;width:420px;height:420px;border-radius:50%;background:rgba(69,196,214,.12);right:-100px;top:-150px}.hero:after{content:"";position:absolute;width:280px;height:280px;border-radius:50%;background:rgba(47,111,237,.22);right:230px;bottom:-190px}.hero-inner{max-width:1320px;margin:auto;padding:58px 28px 48px;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(300px,.7fr);gap:38px;position:relative;z-index:1}.eyebrow{font-size:12px;font-weight:700;letter-spacing:.18em;color:#7de4ea;text-transform:uppercase}.hero h1{font-size:45px;line-height:1.22;margin:15px 0 16px;max-width:780px}.hero p.lead{font-size:18px;color:#d4e0f0;max-width:760px;margin:0 0 24px}.badge-row{display:flex;flex-wrap:wrap;gap:9px}.badge{border:1px solid rgba(255,255,255,.26);background:rgba(255,255,255,.08);border-radius:999px;padding:6px 12px;font-size:12px;color:#edf3fc}
+.hero-card{border:1px solid rgba(255,255,255,.2);background:rgba(6,18,39,.33);backdrop-filter:blur(7px);border-radius:18px;padding:24px;box-shadow:0 18px 40px rgba(0,0,0,.2)}.hero-card h3{margin:0 0 13px;font-size:16px}.hero-card .hero-metric{display:grid;grid-template-columns:1fr 1fr;gap:10px}.hero-metric div{border:1px solid rgba(255,255,255,.14);border-radius:11px;padding:11px}.hero-metric b{display:block;font-size:23px;color:#89e8ec;line-height:1.2}.hero-metric span{font-size:11px;color:#c4d2e7}
+main{max-width:1320px;margin:0 auto;padding:30px 28px 80px}.section-title{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin:32px 0 16px}.section-title h2{margin:0;color:var(--navy);font-size:25px}.section-title p{margin:0;color:var(--muted);font-size:12px}.demo-banner{display:flex;align-items:flex-start;gap:12px;background:#fff8e7;border:1px solid #f0dcab;border-radius:13px;padding:13px 16px;color:#725117;font-size:13px;margin-bottom:18px}.demo-banner strong{white-space:nowrap}.demo-grid{display:grid;grid-template-columns:250px minmax(360px,1fr) 310px;gap:20px;align-items:start}
+.panel{background:var(--white);border:1px solid var(--line);border-radius:16px;box-shadow:0 8px 28px rgba(20,33,61,.06)}.control-panel{padding:19px;position:sticky;top:76px}.control-panel h3,.context-panel h3{font-size:14px;margin:0 0 11px;color:var(--navy)}.small-label{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.12em;font-weight:700;margin:18px 0 7px}.role-switch{display:grid;gap:7px}.role-btn{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;border:1px solid var(--line);border-radius:9px;padding:8px 10px;background:#fff;color:var(--ink);text-align:left;font-size:12px}.role-btn span{font-size:10px;color:var(--muted)}.role-btn.active{border-color:var(--blue);background:#edf3ff;color:#1f4cba;font-weight:700}.role-btn.active span{color:#245bbf}
+.page-nav{display:grid;gap:5px}.page-btn{width:100%;display:flex;align-items:center;gap:8px;border:0;border-radius:8px;padding:7px 9px;background:transparent;color:#485367;text-align:left;font-size:12px}.page-btn:hover{background:#f0f4fb}.page-btn.active{background:var(--navy);color:#fff}.page-btn i{width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.62}.step-list{display:grid;gap:6px}.step-btn{border:1px solid #dce5f1;background:#f7f9fc;border-radius:9px;padding:8px 9px;font-size:11px;color:#3c506b;text-align:left}.step-btn:hover{border-color:var(--blue);color:#1f4cba}.demo-reset{width:100%;border:1px solid #e3d3d0;background:#fff7f4;color:#9c4e36;border-radius:9px;padding:8px;font-size:11px}.control-note{font-size:10px;color:var(--muted);line-height:1.65;margin-top:12px;border-top:1px dashed var(--line);padding-top:10px}
+.phone-column{display:flex;flex-direction:column;align-items:center;gap:12px}.phone-note{font-size:11px;color:var(--muted)}.phone{border:10px solid #111a2d;border-radius:38px;background:#f2f5fa;padding:0;box-shadow:0 24px 55px rgba(20,33,61,.25),0 0 0 1px #49566e;overflow:hidden;width:370px;max-width:100%;position:relative}.phone:before{content:"";position:absolute;top:7px;left:50%;transform:translateX(-50%);width:116px;height:22px;background:#111a2d;border-radius:0 0 15px 15px;z-index:5}.phone-status{height:31px;padding:7px 18px 0;background:var(--navy2);color:#fff;display:flex;justify-content:space-between;font-size:10px;position:relative;z-index:6}.phone-app{min-height:640px;background:#f5f7fb;display:flex;flex-direction:column}.app-header{background:linear-gradient(135deg,#1d4ed8,#2867cc);color:#fff;padding:14px 16px 16px}.app-brand{font-size:10px;color:#cfe2ff;letter-spacing:.05em}.app-title{font-size:17px;font-weight:700;margin-top:2px}.app-title small{font-size:10px;font-weight:400;color:#dce8ff;margin-left:6px}.phone-body{flex:1;padding:12px 13px 16px;overflow:auto;max-height:570px}.app-bottom{display:flex;border-top:1px solid #dfe6f0;background:#fff;position:sticky;bottom:0;z-index:5}.app-bottom button{flex:1;border:0;background:#fff;color:#7a8597;padding:8px 0 7px;font-size:10px;display:flex;flex-direction:column;align-items:center;gap:2px}.app-bottom button.active{color:#1d4ed8;font-weight:700}.app-bottom .b-icon{font-size:16px;line-height:1}.phone-disclaimer{margin-top:18px;font-size:10px;color:#8a6b30;background:#fff8e7;border:1px solid #f0dcab;border-radius:8px;padding:7px 10px;line-height:1.55}
+.context-panel{padding:20px;position:sticky;top:76px;min-height:400px}.context-kicker{font-size:10px;color:var(--blue);font-weight:700;letter-spacing:.1em}.context-panel h2{margin:4px 0 9px;color:var(--navy);font-size:21px}.context-panel p{font-size:12px;color:#556174;margin:0 0 12px}.context-panel .chips{display:flex;flex-wrap:wrap;gap:5px}.chip{font-size:10px;border:1px solid #d8e4f4;border-radius:999px;background:#f4f8fe;color:#355a9f;padding:4px 8px}.context-section{border-top:1px solid var(--line);margin-top:17px;padding-top:14px}.context-section b{display:block;font-size:11px;color:var(--navy);margin-bottom:7px}.context-section ul{margin:0;padding-left:16px;color:#5b6678;font-size:11px}.context-section li{margin:4px 0}
+.mobile-card{background:#fff;border:1px solid #e1e7ef;border-radius:12px;padding:11px;margin-bottom:10px;box-shadow:0 3px 10px rgba(20,33,61,.04)}.mobile-card h4{margin:0 0 4px;font-size:13px;color:#17253f}.mobile-card p{margin:2px 0;font-size:11px;color:#697588}.mobile-card .meta-row{display:flex;justify-content:space-between;gap:8px;align-items:center;margin-top:7px}.mobile-card .tiny{font-size:10px;color:#8390a1}.status{border-radius:999px;padding:3px 7px;font-size:10px;font-weight:700;white-space:nowrap}.pending{background:#fff2cc;color:#8a5a00}.approved{background:#e6f0ff;color:#245ab6}.checked_in{background:#e3f7f1;color:#087a69}.completed{background:#e8f5e9;color:#287b36}.cancelled{background:#f0f1f4;color:#596170}.rejected{background:#fde8e4;color:#b14431}.no_show{background:#fde8e4;color:#b14431}
+.section-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:2px 0 8px}.section-head h4{margin:0;font-size:13px;color:var(--navy)}.section-head span{font-size:10px;color:#8490a0}.search-box{display:flex;gap:6px;margin-bottom:9px}.search-box input{min-width:0;flex:1}.field-row{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:9px}.field-row label{display:block;font-size:10px;color:#718095;margin-bottom:3px}input,select,textarea{width:100%;border:1px solid #d9e1ec;border-radius:8px;background:#fff;color:#24324a;padding:7px 8px;font-size:11px;outline:0}input:focus,select:focus,textarea:focus{border-color:#7394e8;box-shadow:0 0 0 2px #edf3ff}textarea{min-height:64px;resize:vertical}.btn{border:0;border-radius:8px;padding:8px 11px;font-size:11px;font-weight:700}.btn-primary{background:#1d4ed8;color:#fff}.btn-primary:hover{background:#173fa9}.btn-secondary{background:#eef4ff;color:#2356bd;border:1px solid #d6e3ff}.btn-danger{background:#fff0ed;color:#ad4433;border:1px solid #f4d0c9}.btn-small{padding:5px 8px;font-size:10px;border-radius:7px}.btn-row{display:flex;gap:6px;flex-wrap:wrap}.btn-block{width:100%}.slot-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px}.slot-btn{border:1px solid #d7e4f4;background:#f8fbff;color:#27519c;border-radius:9px;padding:8px 6px;font-size:11px;text-align:left}.slot-btn:hover{border-color:#6b91df;background:#edf4ff}.slot-btn.disabled{border-color:#e5e1d8;background:#f6f4ef;color:#9d927e;pointer-events:none}.slot-btn span{display:block;font-size:9px;color:#8a96a8;margin-top:2px}
+.ai-card{border:1px solid #cfe9e6;background:linear-gradient(135deg,#effbf9,#f7fffd);border-radius:11px;padding:10px;margin-bottom:10px}.ai-card h4{color:#136f66;margin:0 0 5px;font-size:12px}.ai-card p{font-size:10px;color:#4d7470;margin:0 0 8px}.candidate-row{border:1px solid #d3e9e5;background:#fff;border-radius:9px;padding:8px;margin-top:6px;display:flex;justify-content:space-between;gap:8px;align-items:center}.candidate-row b{font-size:11px;color:#194a57}.candidate-row small{display:block;font-size:9px;color:#748b8e}.notice{border-radius:8px;background:#fff8e7;border:1px solid #f1dfb2;color:#77541a;font-size:10px;padding:7px 9px;margin:8px 0}.notice.blue{background:#edf4ff;border-color:#d2e2ff;color:#33578f}
+.hero-title{font-size:20px!important}.dashboard-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}.stat{border:1px solid #dfe7f3;background:#fff;border-radius:11px;padding:9px}.stat b{display:block;font-size:21px;color:#1d4ed8;line-height:1.1}.stat span{font-size:9px;color:#79869a}.admin-box{border:1px solid #e0e7f1;background:#fff;border-radius:11px;padding:10px;margin-bottom:9px}.admin-box h4{margin:0 0 6px;font-size:12px;color:#1d335b}.admin-row{border-top:1px dashed #e2e7ef;padding-top:7px;margin-top:7px;display:flex;justify-content:space-between;gap:8px;align-items:center}.admin-row:first-of-type{border-top:0;padding-top:0;margin-top:0}.admin-row p{margin:2px 0;font-size:10px;color:#7c8798}.qr-panel{text-align:center;background:#fff;border:1px solid #dfe7f3;border-radius:12px;padding:11px}.qr-grid{width:148px;height:148px;display:grid;grid-template-columns:repeat(21,1fr);margin:7px auto;background:#fff}.qr-grid i{background:#fff}.qr-grid i.on{background:#10213b}.qr-caption{font-size:9px;color:#8b6a2c}.divider{display:flex;align-items:center;gap:8px;color:#9aa5b4;font-size:9px;margin:10px 0}.divider:before,.divider:after{content:"";height:1px;background:#e5e9f0;flex:1}.empty{text-align:center;color:#98a3b2;font-size:11px;padding:28px 8px}.timeline{border-left:2px solid #dbe4f0;margin:8px 0 0 5px;padding-left:10px}.timeline p{font-size:10px;margin:0 0 8px;color:#637083}.timeline b{color:#304463}
+.feature-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:15px;margin-top:15px}.feature{background:#fff;border:1px solid var(--line);border-radius:14px;padding:19px}.feature .num{width:30px;height:30px;border-radius:9px;background:#edf3ff;color:#2656c4;display:grid;place-items:center;font-size:11px;font-weight:700;margin-bottom:11px}.feature h3{margin:0 0 8px;color:var(--navy);font-size:15px}.feature p{margin:0;color:#636e80;font-size:11px}.feature .tag{display:inline-block;margin-top:11px;background:#f1f5fa;color:#546175;border-radius:6px;padding:3px 7px;font-size:9px}
+.flow{display:flex;align-items:stretch;gap:9px;margin-top:14px}.flow-node{flex:1;background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px;text-align:center;position:relative}.flow-node:not(:last-child):after{content:"→";position:absolute;right:-14px;top:50%;transform:translateY(-50%);color:#8fa0b8;font-weight:700;z-index:2}.flow-icon{width:32px;height:32px;border-radius:9px;margin:0 auto 8px;background:#eaf4f7;display:grid;place-items:center;color:#157888;font-size:13px}.flow-node b{display:block;color:#22395b;font-size:11px}.flow-node small{display:block;color:#8490a0;font-size:9px;margin-top:3px}
+.limit{border:1px solid #efddd1;background:#fffaf6;border-radius:14px;padding:17px 20px;margin-top:15px}.limit h3{margin:0 0 8px;color:#8f4d2d;font-size:14px}.limit p{margin:0 0 8px;color:#735c4c;font-size:11px}.limit strong{color:#7b3924}.footer{max-width:1320px;margin:0 auto;padding:0 28px 48px;color:#7b8798;font-size:11px}.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(15px);opacity:0;background:rgba(20,33,61,.95);color:#fff;border-radius:999px;padding:9px 17px;font-size:12px;z-index:100;transition:.22s;pointer-events:none}.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+@media(max-width:1120px){.demo-grid{grid-template-columns:220px minmax(350px,1fr)}.context-panel{grid-column:1/-1;position:static;min-height:0}.feature-grid{grid-template-columns:1fr 1fr}.hero-inner{grid-template-columns:1fr}.hero-card{max-width:620px}}
+@media(max-width:820px){.topbar{padding:10px 14px;align-items:flex-start}.brand{font-size:12px}.nav-actions a{display:none}.hero-inner{padding:40px 20px}.hero h1{font-size:32px}main{padding:20px 14px 55px}.demo-grid{display:block}.control-panel,.context-panel{position:static;margin-bottom:15px}.phone{margin:auto}.flow{overflow:auto;padding-bottom:8px}.flow-node{min-width:145px}.section-title{display:block}.section-title p{margin-top:5px}.feature-grid{grid-template-columns:1fr}}
+@media(max-width:480px){.phone{width:100%;border-width:6px;border-radius:29px}.phone-body{max-height:580px}.hero h1{font-size:28px}.hero p.lead{font-size:15px}.role-switch{grid-template-columns:1fr}.page-nav{grid-template-columns:1fr 1fr}.phone-column{padding:0}.feature-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><span class="brand-dot">≡</span> 智约 · 软件成果展示</div>
+  <nav class="nav-actions">
+    <a href="#showcase">交互演示</a>
+    <a href="#features">功能亮点</a>
+    <a href="13_专业基础实践报告.html">打开实践报告</a>
+    <a href="https://github.com/dli894673-wq/campus-venue-reservation" target="_blank" rel="noopener">GitHub 源码</a>
+  </nav>
+</header>
+
+<section class="hero">
+  <div class="hero-inner">
+    <div>
+      <div class="eyebrow">Campus Shared Space Reservation · HTML Demo</div>
+      <h1>智约校园共享<br>空间预约平台</h1>
+      <p class="lead">把“登录、查空档、下单、审批、动态二维码签到、取消申诉、信用统计”做成一条可解释、可验证、可降级的数字流程。</p>
+      <div class="badge-row">
+        <span class="badge">6 个学生端页面</span><span class="badge">14 个 REST 接口</span><span class="badge">45 项后端测试</span><span class="badge">AI 2 秒降级</span><span class="badge">30 分钟粒度</span>
+      </div>
+    </div>
+    <div class="hero-card">
+      <h3>一眼看懂「智约」</h3>
+      <div class="hero-metric">
+        <div><b>30′</b><span>最小预约粒度</span></div><div><b>168h</b><span>未来预约窗口</span></div>
+        <div><b>±15′</b><span>签到窗口</span></div><div><b>10</b><span>并发竞争线程</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<main>
+  <div class="demo-banner"><strong>演示说明</strong><span>这是浏览器内的交互式 Mock 展示：数据只保存在当前页面内存，刷新后恢复初始状态；页面不代表真实线上小程序，不产生真实预约，不绕过服务端鉴权。真实小程序工程、后端与测试见 GitHub。</span></div>
+
+  <section id="showcase">
+    <div class="section-title"><h2>一、软件成果交互演示</h2><p>切换角色与页面，体验从空档到信用的主流程</p></div>
+    <div class="demo-grid">
+      <aside class="panel control-panel">
+        <h3>演示控制台</h3>
+        <div class="small-label">选择角色</div>
+        <div class="role-switch">
+          <button class="role-btn active" data-action="role" data-role="student"><b>学生</b><span>查询 / 预约 / 签到</span></button>
+          <button class="role-btn" data-action="role" data-role="venueAdmin"><b>场地管理员</b><span>审批 / 驳回 / 发码</span></button>
+          <button class="role-btn" data-action="role" data-role="collegeAdmin"><b>学院管理员</b><span>统计 / 审计</span></button>
+        </div>
+        <div class="small-label">小程序页面</div>
+        <div class="page-nav">
+          <button class="page-btn active" data-action="page" data-page="search"><i></i>找空档</button>
+          <button class="page-btn" data-action="page" data-page="booking"><i></i>提交预约</button>
+          <button class="page-btn" data-action="page" data-page="checkin"><i></i>扫码签到</button>
+          <button class="page-btn" data-action="page" data-page="reservations"><i></i>我的预约</button>
+          <button class="page-btn" data-action="page" data-page="actions"><i></i>取消与申诉</button>
+          <button class="page-btn" data-action="page" data-page="credit"><i></i>信用分</button>
+          <button class="page-btn" data-action="page" data-page="admin"><i></i>管理端</button>
+        </div>
+        <div class="small-label">演示脚本</div>
+        <div class="step-list">
+          <button class="step-btn" data-step="1">① 看空档：寻找可用时段</button>
+          <button class="step-btn" data-step="2">② 下单：填写课程讨论</button>
+          <button class="step-btn" data-step="3">③ 审批：管理员通过</button>
+          <button class="step-btn" data-step="4">④ 签到：模拟动态二维码</button>
+          <button class="step-btn" data-step="5">⑤ 统计：查看信用与记录</button>
+        </div>
+        <button class="demo-reset" data-action="reset">↺ 重置演示数据</button>
+        <div class="control-note">演示逻辑仅用于展示交互与状态流转。真实业务由 Python/SQLite 后端执行事务校验；迁移 MySQL 后须重新做并发与备份验证。</div>
+      </aside>
+
+      <div class="phone-column">
+        <div class="phone" aria-label="智约小程序手机演示">
+          <div class="phone-status"><span>9:41</span><span>演示模式</span><span>● ●●</span></div>
+          <div class="phone-app">
+            <div class="app-header">
+              <div class="app-brand">智约校园共享空间预约平台</div>
+              <div class="app-title">智约 <small>Mock 交互展示</small></div>
+            </div>
+            <div class="phone-body" id="screen"></div>
+            <nav class="app-bottom" id="bottomNav"></nav>
+          </div>
+        </div>
+        <div class="phone-note">演示数据仅在本浏览器内存中，不连接真实后端</div>
+      </div>
+
+      <aside class="panel context-panel">
+        <div class="context-kicker" id="contextKicker">STUDENT · SEARCH</div>
+        <h2 id="contextTitle">找空档</h2>
+        <p id="contextDescription">服务端把时段按 30 分钟切片，展示可用、占用、维护和窗口外状态；点击可用时段进入预约。</p>
+        <div class="chips" id="contextChips"></div>
+        <div class="context-section"><b>这个页面说明什么</b><ul id="contextPoints"></ul></div>
+        <div class="context-section"><b>对应真实工程</b><ul id="contextFiles"></ul></div>
+        <div class="context-section"><b>展示边界</b><ul><li>浏览器演示不发送真实请求</li><li>不能替代真机、审核发布或云端验收</li><li>页面数据与真实 SQLite 种子分开</li></ul></div>
+      </aside>
+    </div>
+  </section>
+
+  <section id="features">
+    <div class="section-title"><h2>二、功能亮点</h2><p>从业务规则到工程防线</p></div>
+    <div class="feature-grid">
+      <article class="feature"><div class="num">01</div><h3>规则可判定</h3><p>30 分钟对齐、30—120 分钟、半开区间、168 小时窗口、签到窗口和滚动停权都有明确边界与自动测试。</p><span class="tag">规则单元测试 11 项</span></article>
+      <article class="feature"><div class="num">02</div><h3>并发有兜底</h3><p>创建预约使用写事务和唯一占用槽，检查与写入在同一原子边界；10 线程竞争同一时段只有 1 个成功。</p><span class="tag">恰好 1 成功 / 9 冲突</span></article>
+      <article class="feature"><div class="num">03</div><h3>AI 有边界</h3><p>AI 只筛选真实候选并给出解释；原始 query、token 和手机号不外发；2 秒超时自动降级，模型不能直接下单。</p><span class="tag">隐私 / 误导文案回归</span></article>
+      <article class="feature"><div class="num">04</div><h3>证据可复现</h3><p>源码、接口、数据库设计、AI 日志、报告、PPT、HTML 与数据库导出均可从 Git 与 ZIP 复核。</p><span class="tag">45 后端 + 26 Node + 12 联调</span></article>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-title"><h2>三、一次预约的软件闭环</h2><p>演示页面中的每一步都能映射到真实接口</p></div>
+    <div class="flow">
+      <div class="flow-node"><div class="flow-icon">查</div><b>查询空档</b><small>GET /venues/{id}/slots</small></div>
+      <div class="flow-node"><div class="flow-icon">约</div><b>提交预约</b><small>POST /reservations</small></div>
+      <div class="flow-node"><div class="flow-icon">审</div><b>管理员审批</b><small>POST /admin/.../approve</small></div>
+      <div class="flow-node"><div class="flow-icon">码</div><b>签发动态码</b><small>POST /check-in-qr</small></div>
+      <div class="flow-node"><div class="flow-icon">到</div><b>扫码签到</b><small>POST /check-in</small></div>
+      <div class="flow-node"><div class="flow-icon">信</div><b>统计信用</b><small>GET /statistics/me</small></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="limit">
+      <h3>真实完成边界（不冒充线上成果）</h3>
+      <p><strong>已完成：</strong>本地 REST/SQLite 服务和自动测试、原生小程序六页、开发版本上传、体验版设置、审查文档、GitHub 与归档标签。</p>
+      <p><strong>尚未完成：</strong>云服务器部署、云 MySQL、生产管理后台、Nginx 同域反代、对象存储、证书/白名单和体验版非本组成员成功验收。当前页面是 Mock 交互展示，不改变这些结论。</p>
+      <p><strong>重要：</strong>非本组成员扫码预览码显示无权限是开发预览码的权限限制；正式体验版需完成正式小程序成员的体验成员配置。</p>
+    </div>
+  </section>
+</main>
+<footer class="footer">智约校园共享空间预约平台 · 第10086组 · 单文件 HTML 交互展示 · 页面刷新即重置演示状态</footer>
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  'use strict';
+  const $ = (selector, root = document) => root.querySelector(selector);
+  const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
+  const esc = (value) => String(value == null ? '' : value).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+  const STATUS = {PENDING:'待审批',APPROVED:'已通过',CHECKED_IN:'已签到',COMPLETED:'已完成',CANCELLED:'已取消',REJECTED:'已驳回',NO_SHOW:'爽约'};
+  const VENUES = [
+    {id:'v1', name:'创新研讨室', location:'学生活动中心 201', cap:8, facility:'投影 / 白板', color:'#2f6fed'},
+    {id:'v2', name:'共享实验室', location:'实验楼 305', cap:20, facility:'实验台 / 投影', color:'#2a9d8f'},
+    {id:'v3', name:'艺术排练厅', location:'艺术楼 102', cap:12, facility:'音响 / 镜墙', color:'#b87926'}
+  ];
+  const venueName = id => (VENUES.find(v => v.id === id) || {name:'未知场地'}).name;
+  const today = '2026-12-16';
+  function minutes(text) { const [h, m] = String(text).split(':').map(Number); return h * 60 + m; }
+  function timeText(value) { return `${String(Math.floor(value / 60)).padStart(2,'0')}:${String(value % 60).padStart(2,'0')}`; }
+  function initialReservations() {
+    return [
+      {id:'R-20261216-01', venueId:'v1', date:'2026-12-17', start:'14:00', end:'15:00', purpose:'课程项目讨论', attendees:4, status:'PENDING', createdAt:'2026-12-15 16:10', checkInAt:null},
+      {id:'R-20261216-02', venueId:'v2', date:'2026-12-16', start:'10:00', end:'11:00', purpose:'机器人传感器实验', attendees:6, status:'APPROVED', createdAt:'2026-12-15 15:20', checkInAt:null},
+      {id:'R-20261216-03', venueId:'v1', date:'2026-12-10', start:'09:00', end:'10:00', purpose:'需求评审', attendees:5, status:'COMPLETED', createdAt:'2026-12-09 18:00', checkInAt:'2026-12-10 08:52'},
+      {id:'R-20261216-04', venueId:'v2', date:'2026-12-09', start:'16:00', end:'17:00', purpose:'创新项目讨论', attendees:3, status:'NO_SHOW', createdAt:'2026-12-08 14:30', checkInAt:null},
+      {id:'R-20261216-05', venueId:'v3', date:'2026-12-08', start:'15:00', end:'16:00', purpose:'排练', attendees:8, status:'CANCELLED', createdAt:'2026-12-07 11:10', checkInAt:null}
+    ];
+  }
+  const initial = {
+    role:'student', page:'search', venueId:'v1', date:today, duration:60,
+    draft:null, qrReservationId:null, actionReservation:null, actionMode:null,
+    reservations:initialReservations(),
+    audit:[{at:'今天 16:10', actor:'学生', action:'提交预约', target:'R-20261216-01'}],
+    ai:{notice:'输入自然语言需求，AI 只负责理解与解释，不直接判定可约。', candidates:[], source:'RULE_FALLBACK'},
+    credit:90,
+    notice:''
+  };
+  let state;
+  function resetState() { state = JSON.parse(JSON.stringify(initial)); render(); }
+  const PAGES = {
+    search:{title:'找空档',desc:'服务端把时段按 30 分钟切片，展示可用、占用、维护和窗口外状态；点击可用时段进入预约。',points:['半开区间 [start,end)：首尾相接不冲突','创建时事务重验，空档不是锁位','AI 只返回候选，仍需服务端校验'],files:['miniprogram/pages/search','services/rest.js','backend/reservation_service.py'],chips:['30 分钟','[start,end)','168 小时窗口']},
+    booking:{title:'提交预约',desc:'确认场地、日期、时段、用途和人数，提交后生成 PENDING 预约，并进入管理员审批流程。',points:['客户端提交 clientRequestId，重试不重复下单','服务端在 BEGIN IMMEDIATE 中检查并占槽','手机号响应只保留掩码'],files:['miniprogram/pages/booking','POST /api/reservations','test_reservation_api.py'],chips:['幂等请求','PENDING','唯一占用槽']},
+    checkin:{title:'扫码签到',desc:'管理员在 [start-15min,start+15min) 窗口签发动态二维码，学生凭证签到，重复签到会被拒绝。',points:['二维码绑定预约、本人、场地和过期时间','到期未签到自动转为 NO_SHOW','状态条件更新防止签到与爽约同时成功'],files:['miniprogram/pages/checkin','POST /api/reservations/{id}/check-in','QRCodec'],chips:['HMAC 凭证','±15 分钟','300 秒二维码']},
+    reservations:{title:'我的预约',desc:'登录态决定数据范围；学生只看到本人预约，不通过请求参数展示他人数据。',points:['所有列表接口强制 mine=1','状态覆盖 PENDING 到 COMPLETED 等七种','取消、签到、申诉都回到服务端状态机'],files:['miniprogram/pages/reservations','GET /api/reservations?mine=1','Authorization: Bearer'],chips:['本人隔离','七种状态','审计与 Outbox']},
+    actions:{title:'取消与申诉',desc:'未开始的 PENDING/APPROVED 可取消并释放时段；NO_SHOW 可在 48 小时内提交一次申诉。',points:['已取消预约不能重复取消','申诉提交不等于审核通过或无责返分','取消后时段重新可约'],files:['miniprogram/pages/actions','POST /api/reservations/{id}/cancel','POST /api/reservations/{id}/appeals'],chips:['取消释放','48 小时申诉','当前不审核']},
+    credit:{title:'信用分',desc:'信用分从 100 分起，完成 +1、爽约 -10；滚动 30 天内 3 次有效爽约触发停权 7 天。',points:['信用变动按业务时刻排序','分数限制 0—100','本人统计含七状态、完成分钟和滚动爽约'],files:['miniprogram/pages/credit','GET /api/credit/me','GET /api/statistics/me'],chips:['滚动 30 天','3 次停权 7 天','本人统计']},
+    admin:{title:'管理端',desc:'场地管理员负责审批、驳回、签发二维码；学院管理员关注范围统计与审计。',points:['审批只允许 PENDING，重复审批返回 409','驳回必须释放占用并写原因审计','管理员接口校验角色与当前状态'],files:['frontend/','/api/admin/reservations/{id}/approve','/api/admin/reservations/{id}/reject'],chips:['三角色','审批留痕','统计快照']}
+  };
+  const ROLE_TEXT = {student:'学生', venueAdmin:'场地管理员', collegeAdmin:'学院管理员'};
+  function getVenue(id) { return VENUES.find(v => v.id === id) || VENUES[0]; }
+  function isOccupied(venueId, date, start, end) {
+    const a = minutes(start), b = minutes(end);
+    return state.reservations.some(r => r.venueId === venueId && r.date === date && ['PENDING','APPROVED','CHECKED_IN'].includes(r.status) && minutes(r.start) < b && a < minutes(r.end));
+  }
+  function isMaintenance(venueId, date, start, end) {
+    return venueId === 'v1' && date === today && minutes(start) < 13 * 60 + 30 && 12 * 60 < minutes(end);
+  }
+  function availableSlots() {
+    const starts = [9*60, 9*60+30, 10*60, 10*60+30, 11*60, 11*60+30, 12*60, 12*60+30, 13*60, 13*60+30, 14*60, 14*60+30, 15*60, 15*60+30, 16*60, 16*60+30, 17*60, 17*60+30];
+    const duration = Number(state.duration);
+    return starts.filter(start => start + duration <= 18*60).map(start => {
+      const st = timeText(start), ed = timeText(start + duration);
+      let status = 'AVAILABLE', reason = '可选';
+      if (isMaintenance(state.venueId, state.date, st, ed)) { status = 'MAINTENANCE'; reason = '维护窗口'; }
+      else if (isOccupied(state.venueId, state.date, st, ed)) { status = 'OCCUPIED'; reason = '已有占用'; }
+      return {start:st, end:ed, status, reason};
+    });
+  }
+  function cardMeta(reservation) {
+    const v = getVenue(reservation.venueId);
+    return `<div class="mobile-card">
+      <div class="meta-row"><h4>${esc(v.name)}</h4><span class="status ${reservation.status.toLowerCase()}">${STATUS[reservation.status] || reservation.status}</span></div>
+      <p>${esc(reservation.date)}　${esc(reservation.start)}—${esc(reservation.end)}　${esc(v.location)}</p>
+      <p>用途：${esc(reservation.purpose)} · ${reservation.attendees} 人</p>
+      <div class="meta-row"><span class="tiny">ID ${esc(reservation.id)}</span><span class="tiny">${reservation.status === 'NO_SHOW' ? '可在48小时内申诉' : ''}</span></div>
+    </div>`;
+  }
+  function renderSearch() {
+    const venue = getVenue(state.venueId);
+    const slots = availableSlots();
+    const options = VENUES.map(v => `<option value="${v.id}" ${v.id === state.venueId ? 'selected' : ''}>${v.name}</option>`).join('');
+    const aiCandidates = state.ai.candidates.length ? state.ai.candidates.map(c => `<div class="candidate-row"><div><b>${esc(venueName(c.venueId))}</b><small>${esc(c.date)} ${esc(c.start)}—${esc(c.end)} · ${esc(c.reason)}</small></div><button class="btn btn-secondary btn-small" data-action="choose-slot" data-venue="${c.venueId}" data-date="${c.date}" data-start="${c.start}" data-end="${c.end}">去选择</button></div>`).join('') : '';
+    return `<div class="search-box"><input id="aiText" placeholder="例如：明天下午找一间安静研讨室" aria-label="AI 找位需求"><button class="btn btn-primary" data-action="run-ai">AI 找位</button></div>
+      <div class="ai-card"><h4>AI 找位助手 <span class="chip">${esc(state.ai.source)}</span></h4><p>${esc(state.ai.notice)}</p>${aiCandidates || '<div class="tiny">候选由服务端真实空档生成；本页是交互 Mock。</div>'}</div>
+      <div class="mobile-card"><div class="section-head"><h4>普通空档查询</h4><span>${esc(venue.location)} · ${venue.cap} 人</span></div>
+        <div class="field-row"><label>场地<select id="venueSelect">${options}</select></label><label>日期<input id="dateInput" type="date" value="${state.date}"></label></div>
+        <div class="field-row"><label>单次时长<select id="durationSelect"><option value="30" ${state.duration===30?'selected':''}>30 分钟</option><option value="60" ${state.duration===60?'selected':''}>60 分钟</option><option value="90" ${state.duration===90?'selected':''}>90 分钟</option><option value="120" ${state.duration===120?'selected':''}>120 分钟</option></select></label><label>展示状态<span class="tiny">${venue.facility || ''}</span></label></div>
+        <div class="notice blue">展示日期：${esc(state.date)}。${venue.name} · ${esc(venue.location)}</div>
+        <div class="slot-grid">${slots.map(slot => `<button class="slot-btn ${slot.status === 'AVAILABLE' ? '' : 'disabled'}" data-action="choose-slot" data-venue="${esc(state.venueId)}" data-date="${esc(state.date)}" data-start="${slot.start}" data-end="${slot.end}">${slot.start}—${slot.end}<span>${slot.status === 'AVAILABLE' ? '可选 · 点击预约' : slot.reason}</span></button>`).join('')}</div>
+      </div>`;
+  }
+  function renderBooking() {
+    if (!state.draft) return '<div class="notice">请先在“找空档”中选择一个可用时段。</div><button class="btn btn-primary btn-block" data-action="page" data-page="search">返回找空档</button>';
+    const d = state.draft; const v = getVenue(d.venueId);
+    return `<div class="mobile-card"><div class="meta-row"><h4>${esc(v.name)}</h4><span class="status approved">时段已选择</span></div><p>${esc(d.date)}　${esc(d.start)}—${esc(d.end)}　${esc(v.location)}</p><p class="tiny">${esc(v.facility)} · 容量 ${v.cap} 人</p></div>
+      <form id="bookingForm" class="mobile-card"><div class="section-head"><h4>填写预约信息</h4><span>PENDING</span></div>
+        <label>用途<textarea id="purpose" maxlength="200" placeholder="例如：课程项目讨论">课程项目讨论</textarea></label>
+        <div class="field-row"><label>参加人数<input id="attendees" type="number" min="1" max="${v.cap}" value="3"></label><label>联系电话<input id="contact" placeholder="演示：13800138000"></label></div>
+        <button type="submit" class="btn btn-primary btn-block">提交预约</button>
+        <p class="tiny">提交后进入待审批；数据只在本页内存，真实系统会使用服务端事务与幂等键。</p>
+      </form>`;
+  }
+  function renderQr() {
+    let cells = '';
+    for (let r = 0; r < 21; r++) for (let c = 0; c < 21; c++) {
+      const finder = (r < 7 && c < 7) || (r < 7 && c > 13) || (r > 13 && c < 7);
+      const on = finder ? (r % 6 === 0 || c % 6 === 0 || (r > 1 && r < 5 && c > 1 && c < 5)) : ((r * 7 + c * 11 + r * c) % 5 < 2);
+      cells += `<i class="${on ? 'on' : ''}"></i>`;
+    }
+    return `<div class="qr-grid" aria-label="不可扫码的演示二维码图案">${cells}</div>`;
+  }
+  function renderCheckin() {
+    const approved = state.reservations.filter(r => r.status === 'APPROVED');
+    const r = approved.find(x => x.id === state.qrReservationId) || approved[0];
+    if (!r) return `<div class="notice">当前没有 APPROVED 预约。请先让管理员审批，再回到签到页。</div><button class="btn btn-secondary btn-block" data-action="page" data-page="admin">去管理端</button>`;
+    state.qrReservationId = r.id;
+    return `<div class="notice blue">签到窗口：[开始前 15 分钟, 开始后 15 分钟)；二维码演示图案不可真实扫码。</div><div class="qr-panel"><h4>${esc(getVenue(r.venueId).name)}</h4><p class="tiny">${esc(r.date)} ${esc(r.start)}—${esc(r.end)}</p>${renderQr()}<p class="qr-caption">演示二维码图案 · 不用于真实签到</p><button class="btn btn-primary" data-action="simulate-checkin" data-id="${r.id}">模拟扫码签到</button></div><div class="mobile-card"><b>即将签到：</b><p class="tiny">${esc(r.purpose)} · ${esc(r.id)}</p></div>`;
+  }
+  function renderReservations() {
+    const counts = state.reservations.length;
+    return `<div class="notice blue">本人预约共 ${counts} 条。真实接口会强制使用 token 确定本人范围。</div>${state.reservations.map(cardMeta).join('')}<div class="btn-row"><button class="btn btn-primary btn-small" data-action="page" data-page="search">继续找空档</button><button class="btn btn-secondary btn-small" data-action="page" data-page="actions">取消 / 申诉</button></div>`;
+  }
+  function renderActions() {
+    const cancellable = state.reservations.filter(r => ['PENDING','APPROVED'].includes(r.status));
+    const noShow = state.reservations.filter(r => r.status === 'NO_SHOW');
+    const target = state.reservations.find(r => r.id === state.actionReservation);
+    let actionForm = '';
+    if (target && state.actionMode === 'cancel') actionForm = `<div class="mobile-card"><h4>取消预约</h4><p class="tiny">${esc(getVenue(target.venueId).name)} · ${esc(target.date)} ${esc(target.start)}—${esc(target.end)}</p><label>取消原因<textarea id="cancelReason" placeholder="请填写真实原因">课程安排调整</textarea></label><button class="btn btn-danger btn-block" data-action="confirm-cancel" data-id="${esc(target.id)}">确认取消</button></div>`;
+    if (target && state.actionMode === 'appeal') actionForm = `<div class="mobile-card"><h4>提交爽约申诉</h4><p class="tiny">${esc(getVenue(target.venueId).name)} · ${esc(target.date)} ${esc(target.start)}—${esc(target.end)}</p><label>申诉说明<textarea id="appealReason" placeholder="请填写具体情况">已按时到场，现场设备故障</textarea></label><button class="btn btn-primary btn-block" data-action="submit-appeal" data-id="${esc(target.id)}">提交申诉</button></div>`;
+    return `${actionForm}<div class="admin-box"><h4>可取消的本人预约</h4>${cancellable.length ? cancellable.map(r => `<div class="admin-row"><div><b>${esc(getVenue(r.venueId).name)}</b><p>${esc(r.date)} ${esc(r.start)}—${esc(r.end)}</p></div><button class="btn btn-danger btn-small" data-action="begin-cancel" data-id="${esc(r.id)}">取消</button></div>`).join('') : '<p class="tiny">暂无可取消预约</p>'}</div><div class="admin-box"><h4>爽约申诉（48 小时内最多一次）</h4>${noShow.length ? noShow.map(r => `<div class="admin-row"><div><b>${esc(getVenue(r.venueId).name)}</b><p>${esc(r.date)} ${esc(r.start)}—${esc(r.end)} · ${r.appeal ? '已提交，待审核' : '可提交'}</p></div><button class="btn btn-secondary btn-small" data-action="begin-appeal" data-id="${esc(r.id)}" ${r.appeal ? 'disabled' : ''}>${r.appeal ? '已提交' : '申诉'}</button></div>`).join('') : '<p class="tiny">暂无爽约预约</p>'}</div><div class="notice">本展示不实现申诉审核，提交不会自动返分或解除停权。</div>`;
+  }
+  function renderCredit() {
+    return `<div class="mobile-card"><div class="section-head"><h4>我的信用</h4><span class="status checked_in">正常</span></div><div class="hero-metric" style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><div class="stat"><b>${state.credit}</b><span>当前信用分</span></div><div class="stat"><b>1</b><span>滚动30天爽约</span></div></div><p class="tiny">初始 100 分；完成预约 +1，有效爽约 -10；滚动 30 天 3 次有效爽约停权 7 天。</p></div><div class="mobile-card"><h4>信用事件</h4><div class="timeline"><p><b>2026-12-10</b>　COMPLETED　+1 分<br><span class="tiny">预约完成，计划时长 60 分钟</span></p><p><b>2026-12-09</b>　NO_SHOW　-10 分<br><span class="tiny">未在 start+15min 前完成有效签到</span></p><p><b>初始</b>　信用分 100</p></div></div><div class="mobile-card"><h4>本人统计</h4><p class="tiny">预约 ${state.reservations.length} 条 · 活跃 ${state.reservations.filter(r => ['PENDING','APPROVED','CHECKED_IN'].includes(r.status)).length} 条 · 已完成分钟按计划时长统计</p></div>`;
+  }
+  function renderAdmin() {
+    const pending = state.reservations.filter(r => r.status === 'PENDING');
+    const approved = state.reservations.filter(r => r.status === 'APPROVED');
+    const counts = state.reservations.reduce((acc, r) => { acc[r.status] = (acc[r.status] || 0) + 1; return acc; }, {});
+    const role = ROLE_TEXT[state.role] || '管理员';
+    const roleIntro = state.role === 'collegeAdmin' ? '学院管理员视角：查看全院统计与审计，不绕过状态机。' : '场地管理员视角：审批、驳回与签发签到二维码。';
+    return `<div class="notice blue">${esc(role)} · 演示角色切换。${esc(roleIntro)}</div><div class="dashboard-grid"><div class="stat"><b>${pending.length}</b><span>待审批</span></div><div class="stat"><b>${approved.length}</b><span>已通过</span></div><div class="stat"><b>${counts.COMPLETED || 0}</b><span>已完成</span></div><div class="stat"><b>${counts.NO_SHOW || 0}</b><span>爽约</span></div></div>
+      <div class="admin-box"><h4>待审批</h4>${pending.length ? pending.map(r => `<div class="admin-row"><div><b>${esc(getVenue(r.venueId).name)}</b><p>${esc(r.date)} ${esc(r.start)}—${esc(r.end)} · ${esc(r.purpose)}</p></div><div class="btn-row"><button class="btn btn-primary btn-small" data-action="approve" data-id="${esc(r.id)}">通过</button><button class="btn btn-danger btn-small" data-action="reject" data-id="${esc(r.id)}">驳回</button></div></div>`).join('') : '<p class="tiny">没有待审批预约</p>'}</div>
+      <div class="admin-box"><h4>已通过 / 发码</h4>${approved.length ? approved.map(r => `<div class="admin-row"><div><b>${esc(getVenue(r.venueId).name)}</b><p>${esc(r.date)} ${esc(r.start)}—${esc(r.end)}</p></div><button class="btn btn-secondary btn-small" data-action="issue-qr" data-id="${esc(r.id)}">签发二维码</button></div>`).join('') : '<p class="tiny">没有已通过预约</p>'}</div>
+      <div class="admin-box"><h4>${state.role === 'collegeAdmin' ? '学院统计 / 审计' : '最近操作'}</h4><div class="timeline">${state.audit.slice(0, 4).map(a => `<p><b>${esc(a.at)}</b>　${esc(a.actor)} · ${esc(a.action)}<br><span class="tiny">${esc(a.target)}</span></p>`).join('')}</div></div>
+      ${state.role === 'collegeAdmin' ? '<div class="notice">学院管理员还可以查看场地利用率、预约状态分布、用户信用和操作日志；演示只展示状态快照。</div>' : ''}`;
+  }
+  function pageContent() {
+    switch (state.page) {
+      case 'search': return renderSearch();
+      case 'booking': return renderBooking();
+      case 'checkin': return renderCheckin();
+      case 'reservations': return renderReservations();
+      case 'actions': return renderActions();
+      case 'credit': return renderCredit();
+      case 'admin': return renderAdmin();
+      default: return renderSearch();
+    }
+  }
+  function render() {
+    const info = PAGES[state.page] || PAGES.search;
+    $('#screen').innerHTML = pageContent();
+    $('#screen').scrollTop = 0;
+    $('#contextKicker').textContent = `${(ROLE_TEXT[state.role] || '演示').toUpperCase()} · ${state.page.toUpperCase()}`;
+    $('#contextTitle').textContent = info.title;
+    $('#contextDescription').textContent = info.desc;
+    $('#contextChips').innerHTML = info.chips.map(x => `<span class="chip">${esc(x)}</span>`).join('');
+    $('#contextPoints').innerHTML = info.points.map(x => `<li>${esc(x)}</li>`).join('');
+    $('#contextFiles').innerHTML = info.files.map(x => `<li><code>${esc(x)}</code></li>`).join('');
+    $$('.role-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.role === state.role));
+    $$('.page-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.page === state.page));
+    const bottom = $('#bottomNav');
+    if (state.role === 'student') {
+      bottom.style.display = 'flex';
+      bottom.innerHTML = `<button class="${state.page === 'search' ? 'active' : ''}" data-action="page" data-page="search"><span class="b-icon">⌕</span>找空档</button><button class="${state.page === 'reservations' ? 'active' : ''}" data-action="page" data-page="reservations"><span class="b-icon">▤</span>我的预约</button><button class="${state.page === 'credit' ? 'active' : ''}" data-action="page" data-page="credit"><span class="b-icon">◈</span>信用分</button>`;
+    } else {
+      bottom.style.display = 'none';
+    }
+  }
+  function toast(message) {
+    const node = $('#toast'); node.textContent = message; node.classList.add('show');
+    clearTimeout(toast.timer); toast.timer = setTimeout(() => node.classList.remove('show'), 2300);
+  }
+  function selectSlot(venueId, date, start, end) {
+    if (isMaintenance(venueId, date, start, end) || isOccupied(venueId, date, start, end)) { toast('该时段当前不可预约'); return; }
+    state.venueId = venueId; state.date = date; state.draft = {venueId, date, start, end};
+    state.page = 'booking'; render(); toast('时段已选择，请填写预约信息');
+  }
+  function submitBooking(event) {
+    event.preventDefault();
+    if (!state.draft) { toast('请先选择空档'); return; }
+    const purpose = $('#purpose').value.trim();
+    const attendees = Number($('#attendees').value);
+    const venue = getVenue(state.draft.venueId);
+    if (purpose.length < 2) { toast('请填写预约用途'); return; }
+    if (!Number.isInteger(attendees) || attendees < 1 || attendees > venue.cap) { toast(`参加人数须为 1—${venue.cap}`); return; }
+    if (isOccupied(state.draft.venueId, state.draft.date, state.draft.start, state.draft.end)) { toast('时段已被占用，请重新查询'); return; }
+    const id = 'R-DEMO-' + String(Date.now()).slice(-5);
+    const reservation = {id, ...state.draft, purpose, attendees, status:'PENDING', createdAt:'刚刚', checkInAt:null};
+    state.reservations.unshift(reservation);
+    state.audit.unshift({at:'刚刚', actor:'学生', action:'提交预约', target:id});
+    state.draft = null; state.page = 'reservations'; render();
+    toast('预约已提交，等待管理员审批');
+  }
+  function approve(id) {
+    const r = state.reservations.find(x => x.id === id);
+    if (!r || r.status !== 'PENDING') { toast('仅 PENDING 可审批'); return; }
+    r.status = 'APPROVED'; r.approvedAt = '刚刚';
+    state.audit.unshift({at:'刚刚', actor:ROLE_TEXT[state.role], action:'审批通过', target:id});
+    render(); toast('审批通过，可签发二维码');
+  }
+  function reject(id) {
+    const r = state.reservations.find(x => x.id === id);
+    if (!r || r.status !== 'PENDING') { toast('仅 PENDING 可驳回'); return; }
+    const reason = prompt('请输入驳回原因（演示）', '时间段需要用于课程安排');
+    if (reason === null) return;
+    r.status = 'REJECTED'; r.rejectReason = reason;
+    state.audit.unshift({at:'刚刚', actor:ROLE_TEXT[state.role], action:'驳回预约', target:id});
+    render(); toast('已驳回并释放占用（演示）');
+  }
+  function issueQr(id) {
+    const r = state.reservations.find(x => x.id === id);
+    if (!r || r.status !== 'APPROVED') { toast('仅已通过预约可签发二维码'); return; }
+    state.qrReservationId = id;
+    state.role = 'student'; state.page = 'checkin';
+    render(); toast('二维码已签发（演示），请查看签到页');
+  }
+  function simulateCheckin(id) {
+    const r = state.reservations.find(x => x.id === id);
+    if (!r || r.status !== 'APPROVED') { toast('只有已通过且未签到的预约可以签到'); return; }
+    r.status = 'CHECKED_IN'; r.checkInAt = '刚刚';
+    state.audit.unshift({at:'刚刚', actor:'学生', action:'扫码签到', target:id});
+    render(); toast('签到成功（演示状态流转）');
+  }
+  function beginCancel(id) { state.actionReservation = id; state.actionMode = 'cancel'; state.page = 'actions'; render(); }
+  function confirmCancel(id) {
+    const r = state.reservations.find(x => x.id === id);
+    if (!r || !['PENDING','APPROVED'].includes(r.status)) { toast('当前状态不可取消'); return; }
+    const reason = ($('#cancelReason')?.value || '').trim();
+    if (!reason) { toast('请填写取消原因'); return; }
+    r.status = 'CANCELLED'; r.cancelReason = reason;
+    state.audit.unshift({at:'刚刚', actor:'学生', action:'取消预约', target:id});
+    state.actionReservation = null; state.actionMode = null; render(); toast('已取消，时段释放（演示）');
+  }
+  function beginAppeal(id) { state.actionReservation = id; state.actionMode = 'appeal'; state.page = 'actions'; render(); }
+  function submitAppeal(id) {
+    const r = state.reservations.find(x => x.id === id);
+    if (!r || r.status !== 'NO_SHOW' || r.appeal) { toast('仅可对未申诉的爽约预约提交一次'); return; }
+    const reason = ($('#appealReason')?.value || '').trim();
+    if (!reason) { toast('请填写申诉说明'); return; }
+    r.appeal = {status:'PENDING', reason};
+    state.audit.unshift({at:'刚刚', actor:'学生', action:'提交申诉', target:id});
+    state.actionReservation = null; state.actionMode = null; render(); toast('申诉已提交，待审核（演示不返分）');
+  }
+  function runAi() {
+    const input = $('#aiText'); const text = input ? input.value.trim() : '';
+    if (!text) { toast('请输入找位需求'); return; }
+    const candidates = text.includes('下午') ? [
+      {venueId:'v1', date:today, start:'14:00', end:'15:00', reason:'规则候选 · 可选'},
+      {venueId:'v2', date:today, start:'15:00', end:'16:00', reason:'规则候选 · 可选'}
+    ] : [
+      {venueId:state.venueId, date:state.date, start:'10:00', end:'11:00', reason:'规则候选 · 可选'}
+    ];
+    state.ai = {notice:'已识别需求摘要，只发送日期、时长和真实候选；原始 query 不外发。演示不调用外部 AI。', candidates, source:'RULE_FALLBACK'};
+    render(); toast('已生成候选（规则降级演示）');
+  }
+  function runStep(step) {
+    if (step === '1') { state.role='student'; state.page='search'; state.draft=null; state.ai={notice:'选择一个真实候选或直接点击空档。',candidates:[],source:'RULE_FALLBACK'}; render(); toast('第1步：查找空档'); return; }
+    if (step === '2') { state.role='student'; state.page='search'; state.draft=null; state.venueId='v1'; state.date=today; state.duration=60; state.ai={notice:'输入自然语言或直接在下方普通查询中选择。',candidates:[],source:'RULE_FALLBACK'}; state.page='booking'; state.draft={venueId:'v1',date:today,start:'14:00',end:'15:00'}; render(); toast('第2步：填写预约信息'); return; }
+    if (step === '3') { state.role='venueAdmin'; state.page='admin'; render(); toast('第3步：管理员审批'); return; }
+    if (step === '4') { const r=state.reservations.find(x => x.id==='R-20261216-02'); if(r && r.status==='APPROVED'){state.role='student'; state.qrReservationId=r.id; state.page='checkin'; state.audit.unshift({at:'刚刚',actor:'场地管理员',action:'签发二维码',target:r.id}); render(); toast('第4步：二维码已签发');} return; }
+    if (step === '5') { const r=state.reservations.find(x => x.id==='R-20261216-02'); if(r && r.status==='APPROVED'){r.status='CHECKED_IN'; r.checkInAt='刚刚'; state.audit.unshift({at:'刚刚',actor:'学生',action:'扫码签到',target:r.id});} state.role='student'; state.page='credit'; render(); toast('第5步：查看签到后的信用与记录'); }
+  }
+  function handleClick(event) {
+    const button = event.target.closest('[data-action]');
+    if (!button) return;
+    const action = button.dataset.action;
+    if (action === 'role') {
+      state.role = button.dataset.role;
+      if (state.role !== 'student' && state.page === 'search') state.page = 'admin';
+      if (state.role === 'student' && state.page === 'admin') state.page = 'search';
+      render(); return;
+    }
+    if (action === 'page') {
+      state.page = button.dataset.page;
+      if (state.page === 'admin' && state.role === 'student') state.role = 'venueAdmin';
+      render(); return;
+    }
+    if (action === 'choose-slot') { selectSlot(button.dataset.venue, button.dataset.date, button.dataset.start, button.dataset.end); return; }
+    if (action === 'approve') { approve(button.dataset.id); return; }
+    if (action === 'reject') { reject(button.dataset.id); return; }
+    if (action === 'issue-qr') { issueQr(button.dataset.id); return; }
+    if (action === 'simulate-checkin') { simulateCheckin(button.dataset.id); return; }
+    if (action === 'begin-cancel') { beginCancel(button.dataset.id); return; }
+    if (action === 'confirm-cancel') { confirmCancel(button.dataset.id); return; }
+    if (action === 'begin-appeal') { beginAppeal(button.dataset.id); return; }
+    if (action === 'submit-appeal') { submitAppeal(button.dataset.id); return; }
+    if (action === 'run-ai') { runAi(); return; }
+    if (action === 'reset') { resetState(); toast('演示数据已重置'); }
+  }
+  function handleChange(event) {
+    const target = event.target;
+    if (target.id === 'venueSelect') { state.venueId = target.value; render(); }
+    if (target.id === 'dateInput') { state.date = target.value || today; render(); }
+    if (target.id === 'durationSelect') { state.duration = Number(target.value); render(); }
+  }
+  document.addEventListener('click', handleClick);
+  document.addEventListener('change', handleChange);
+  document.addEventListener('submit', event => { if (event.target.id === 'bookingForm') submitBooking(event); });
+  document.addEventListener('click', event => {
+    const button = event.target.closest('[data-step]');
+    if (button) runStep(button.dataset.step);
+  });
+  resetState();
+})();
+</script>
+</body>
+</html>
