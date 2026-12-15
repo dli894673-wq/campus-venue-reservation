@@ -11,10 +11,13 @@
 *.json text eol=lf
 *.wxml text eol=lf
 *.wxss text eol=lf
+*.sql text eol=lf
 *.gitignore text eol=lf
 *.gitattributes text eol=lf
 
 # Office、PDF 和图片不得做行尾转换。
 *.docx binary
+*.pptx binary
 *.pdf binary
+*.doc binary
 *.png binary
