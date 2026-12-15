@@ -1,0 +1,27 @@
+{
+  "format": "SQLite text dump",
+  "databaseEngine": "SQLite (local development archive; not the required cloud MySQL)",
+  "seed": "ReservationService.seed_development_data()",
+  "generatedAt": "2026-12-15T12:00:00+08:00",
+  "sourceFile": "zhiyue-demo.sql",
+  "sha256": "f8acbb4fcb199e0cdf1d25fa3136404b480fcf6c291e59d42cae984f1bd3a2fe",
+  "tableCounts": {
+    "users": 3,
+    "venues": 2,
+    "maintenance_windows": 1,
+    "reservations": 0,
+    "occupancy_slots": 0,
+    "access_tokens": 0,
+    "media_objects": 0,
+    "appeals": 0,
+    "credit_changes": 0,
+    "audit_logs": 0,
+    "outbox_events": 0
+  },
+  "containsSecrets": false,
+  "limitations": [
+    "Contains the local development seed only.",
+    "No production data, cloud database dump, password or HMAC key.",
+    "Current seed has fewer venues and no 10 historical reservations; that gap is not hidden."
+  ]
+}

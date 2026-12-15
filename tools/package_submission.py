@@ -6,6 +6,7 @@ fresh extraction of the ZIP, not against the original working directory.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 from pathlib import Path
 import shutil
@@ -38,6 +39,7 @@ def main():
     parser.add_argument("--git", default=shutil.which("git") or "git")
     parser.add_argument("--node", default=shutil.which("node"))
     parser.add_argument("--output", type=Path)
+    parser.add_argument("--require-tag", help="要求标签指向当前 HEAD，并在解压后复核")
     args = parser.parse_args()
     root = Path(__file__).resolve().parents[1]
     output = (args.output or root.parent / "campus-venue-reservation-submit.zip").expanduser().resolve()
@@ -53,6 +55,10 @@ def main():
     branch = git_text(args.git, root, "branch", "--show-current")
     if branch != "main":
         raise SystemExit(f"Expected main branch, got {branch!r}")
+    if args.require_tag:
+        tagged = git_text(args.git, root, "rev-parse", f"{args.require_tag}^{{commit}}")
+        if tagged != head:
+            raise SystemExit(f"Tag {args.require_tag!r} points to {tagged}, not HEAD {head}")
 
     with TemporaryDirectory(prefix=".submission-package-", dir=root.parent) as temporary:
         work = Path(temporary)
@@ -84,6 +90,11 @@ def main():
                 f"{root.name}/docs/ai-log.md",
                 f"{root.name}/backend/reservation_api.py",
                 f"{root.name}/miniprogram/project.config.json",
+                f"{root.name}/docs/11_专业基础实践报告.docx",
+                f"{root.name}/docs/11_专业基础实践报告.pdf",
+                f"{root.name}/docs/12_答辩PPT_第10086组.pptx",
+                f"{root.name}/database/export/zhiyue-demo.sql",
+                f"{root.name}/database/export/zhiyue-demo.manifest.json",
             }
             missing = required - names
             if missing:
@@ -102,6 +113,14 @@ def main():
         run([args.git, "-C", extracted, "fsck", "--full"], extracted)
         if git_text(args.git, extracted, "rev-parse", "HEAD") != head:
             raise AssertionError("Extracted repository HEAD differs from the source")
+        if args.require_tag:
+            extracted_tag = git_text(args.git, extracted, "rev-parse", f"{args.require_tag}^{{commit}}")
+            if extracted_tag != head:
+                raise AssertionError(f"Extracted tag {args.require_tag!r} does not point to HEAD")
+        manifest = json.loads((extracted / "database" / "export" / "zhiyue-demo.manifest.json").read_text(encoding="utf-8"))
+        digest = hashlib.sha256((extracted / "database" / "export" / "zhiyue-demo.sql").read_bytes()).hexdigest()
+        if digest != manifest.get("sha256"):
+            raise AssertionError("Database export SHA-256 differs from its manifest")
         if git_text(args.git, extracted, "status", "--porcelain"):
             raise AssertionError("Extracted repository is not clean before testing")
 
@@ -114,6 +133,7 @@ def main():
             sys.executable, "tools/test_miniprogram_rest_integration.py", "--node", args.node,
         ], extracted)
         run([sys.executable, "tools/test_wechat_devtools.py"], extracted)
+        run([sys.executable, "tools/defense_demo.py", "--json"], extracted, capture=True)
         if git_text(args.git, extracted, "status", "--porcelain"):
             raise AssertionError("Tests unexpectedly changed tracked content in the extracted repository")
 
@@ -124,6 +144,8 @@ def main():
         "branch": branch,
         "trackedFilesIncludingGitMetadata": len(files),
         "gitMetadataIncluded": True,
+        "requiredTag": args.require_tag,
+        "databaseExportSha256": manifest.get("sha256"),
         "zipCrc": "passed",
         "extractedGitFsck": "passed",
         "backendTests": "45 passed",

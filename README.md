@@ -16,11 +16,14 @@
 | 更新版 README | 本文件，含架构图、目录、启动、环境变量、测试与排错 |
 | 接口文档 | [API 参数与响应示例](docs/api.md)，覆盖预约、查询、签到、取消、统计及 AI；详细约束见[冻结契约](docs/miniprogram-api-contract.md) |
 | 数据库设计说明 | [database-design.md](docs/database-design.md)，含 ER 图、表结构、索引、枚举和事务 |
-| AI 使用日志 | [ai-log.md](docs/ai-log.md)，32 条真实记录，含任务、提示词要点、采纳／驳回、问题和证据 |
+| AI 使用日志 | [ai-log.md](docs/ai-log.md)，33 条真实记录，含任务、提示词要点、采纳／驳回、问题和证据 |
 | 学校模板作业 | [业务规则卡](docs/01_业务规则卡确认单.docx)、[需求说明书](docs/02_需求说明书.docx)、[分工与贡献表](docs/03_小组分工与贡献表.docx) |
 | 原型 | [12 页低保真原型 PDF](docs/04_低保真原型.pdf)及[可编辑 DOCX](docs/04_低保真原型.docx) |
 | 验证证据 | [文档验证](docs/05_验证报告.md)、[小程序验证](docs/06_微信小程序验证报告.md)、[REST 联调报告](docs/08_REST后端与客户端联调报告.md) |
 | 上线审查工作稿 | [上线记录单](docs/09_上线记录单.docx)、[部署与初始化数据记录](docs/10_部署与初始化数据记录.docx)、[体验版验收记录](docs/体验版验收记录.md)；真实证据与待补截图位分开标记 |
+| 最终实践报告 | [11_专业基础实践报告.docx](docs/11_专业基础实践报告.docx)／[PDF](docs/11_专业基础实践报告.pdf)，33 页、约 10,500 字，含 AI 帮倒忙与 4 人手写反思区 |
+| 答辩 PPT | [12_答辩PPT_第10086组.pptx](docs/12_答辩PPT_第10086组.pptx)，14 页、9 分钟，备注含时间与讲稿要点 |
+| 源码归档 | Git 标签 `a5-archive`、独立 ZIP 与[数据库导出](database/export/zhiyue-demo.sql) |
 
 AI 日志中的“提示词要点”是实际交互的摘要，不冒充逐字原文；本地 Mock、自动测试和模拟 AI HTTP 服务均不等于真实外部服务验收。
 
@@ -83,6 +86,7 @@ campus-venue-reservation/
 │   ├── venue_rules.py            # 六项冻结规则参考实现
 │   └── test_*.py                 # 规则与真实 HTTP 集成测试
 ├── frontend/                     # 静态预览与 12 张原型图
+├── database/export/              # SQLite 文本导出、manifest 与恢复说明
 ├── docs/
 │   ├── miniprogram-api-contract.md
 │   ├── database-design.md
@@ -92,8 +96,10 @@ campus-venue-reservation/
 │   ├── 03_小组分工与贡献表.docx / .pdf
 │   ├── 04_低保真原型.docx / .pdf
 │   └── templates/                # 学校模板只读副本
+├── docs/11_专业基础实践报告.docx/.pdf  # 最终报告（33 页、含 4 人手写区）
+├── docs/12_答辩PPT_第10086组.pptx/.pdf  # 14 页 9 分钟答辩
 ├── deploy/                       # Windows / POSIX 预览启动脚本
-├── tools/                        # 文档生成、联调和交付验证脚本
+├── tools/                        # 文档/PPT生成、数据库导出、联调和交付验证脚本
 ├── .gitignore                    # 排除密钥、运行数据库、缓存和临时文件
 └── README.md
 ```
@@ -312,3 +318,22 @@ py -3 tools/validate_assignment.py
 - [模板与工程评审记录](docs/评审记录/2026-11-22-模板与工程验证记录.md)
 - [微信开发者工具实测](docs/07_微信开发者工具实测记录.md)
 - [提交前待补信息](docs/提交前待补信息.md)
+
+## 13. 最终答辩与源码归档（a5-archive）
+
+- 实践报告：[Word](docs/11_专业基础实践报告.docx) / [PDF](docs/11_专业基础实践报告.pdf)。基于学校 `.doc` 模板生成，保留封面、目录和教师评分页；正文 33 页，含 7 章、AI 帮倒忙及 4 页独立手写反思区。
+- 答辩 PPT：[14 页 9 分钟版本](docs/12_答辩PPT_第10086组.pptx)，每页备注含时间段和讲稿提示。
+- 现场边界演示：`py -3 tools/defense_demo.py`，11 个规则边界断言，不写数据库。
+- 数据库导出：[zhiyue-demo.sql](database/export/zhiyue-demo.sql) 与 [manifest](database/export/zhiyue-demo.manifest.json)，由当前 SQLite 服务和开发种子实际生成。
+- 归档标签：`a5-archive`；归档 ZIP 保留 `.git`、全部源码文档和数据库文本导出。
+
+```powershell
+py -3 tools/defense_demo.py
+py -3 tools/generate_practice_report.py
+powershell -ExecutionPolicy Bypass -File tools/finalize_practice_report.ps1
+py -3 tools/generate_defense_ppt.py
+py -3 tools/export_database.py
+git tag -n a5-archive
+```
+
+报告中的个人反思必须由四位成员本人手写并签名；答辩前打印后核对页眉、目录、表格和装订，不得把 AI 或打印文字填入反思区。数据库导出是 SQLite 本地归档，不是云 MySQL 的生产备份。
