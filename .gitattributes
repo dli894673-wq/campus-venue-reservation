@@ -12,6 +12,7 @@
 *.wxml text eol=lf
 *.wxss text eol=lf
 *.sql text eol=lf
+*.diff text eol=lf
 *.gitignore text eol=lf
 *.gitattributes text eol=lf
 

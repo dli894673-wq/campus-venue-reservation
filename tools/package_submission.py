@@ -95,6 +95,12 @@ def main():
                 f"{root.name}/docs/12_答辩PPT_第10086组.pptx",
                 f"{root.name}/docs/13_专业基础实践报告.html",
                 f"{root.name}/docs/14_小程序成果展示.html",
+                f"{root.name}/docs/15_答辩PPT_5分钟.pptx",
+                f"{root.name}/docs/16_5分钟代码与运行演示手册.md",
+                f"{root.name}/docs/evidence/defense/parameter-perturbation.diff",
+                f"{root.name}/docs/evidence/defense/code_structure.png",
+                f"{root.name}/docs/evidence/defense/create_transaction.png",
+                f"{root.name}/docs/evidence/defense/tests_backend.png",
                 f"{root.name}/database/export/zhiyue-demo.sql",
                 f"{root.name}/database/export/zhiyue-demo.manifest.json",
             }

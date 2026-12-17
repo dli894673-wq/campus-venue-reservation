@@ -1,0 +1,78 @@
+diff --git a/backend/venue_rules.py b/backend/venue_rules.py
+--- a/backend/venue_rules.py
++++ b/backend/venue_rules.py
+@@ -4,5 +4,5 @@
+-GRANULARITY_MINUTES = 30
+-MAX_DURATION_MINUTES = 120
+-BOOKING_WINDOW = timedelta(days=7)
+-CHECK_IN_EARLY = timedelta(minutes=15)
+-CHECK_IN_LATE = timedelta(minutes=15)
++GRANULARITY_MINUTES = 20
++MAX_DURATION_MINUTES = 90
++BOOKING_WINDOW = timedelta(hours=72)
++CHECK_IN_EARLY = timedelta(minutes=10)
++CHECK_IN_LATE = timedelta(minutes=10)
+@@ -47 +47 @@
+-        raise BookingError("INVALID_GRANULARITY", "起止时间及时长须按 30 分钟对齐")
++        raise BookingError("INVALID_GRANULARITY", "起止时间及时长须按 20 分钟对齐")
+@@ -50 +50 @@
+-        raise BookingError("DURATION_TOO_LONG", f"单次最长 120 分钟，当前 {duration_minutes:g} 分钟")
++        raise BookingError("DURATION_TOO_LONG", f"单次最长 90 分钟，当前 {duration_minutes:g} 分钟")
+@@ -52 +52 @@
+-        raise BookingError("INVALID_GRANULARITY", "单次预约至少 30 分钟")
++        raise BookingError("INVALID_GRANULARITY", "单次预约至少 20 分钟")
+@@ -56 +56 @@
+-        raise BookingError("BOOKING_WINDOW_EXCEEDED", "预约开始时间超出 7 天预约窗口")
++        raise BookingError("BOOKING_WINDOW_EXCEEDED", "预约开始时间超出 72 小时预约窗口")
+
+diff --git a/backend/reservation_service.py b/backend/reservation_service.py
+--- a/backend/reservation_service.py
++++ b/backend/reservation_service.py
+@@ -147 +147 @@
+-        raise ApiError("DURATION_TOO_LONG", "单次最长 120 分钟")
++        raise ApiError("DURATION_TOO_LONG", "单次最长 90 分钟")
+@@ -149 +149 @@
+-        raise ApiError("INVALID_GRANULARITY", "时长须为 30—120 分钟且按 30 分钟对齐")
++        raise ApiError("INVALID_GRANULARITY", "时长须为 20—90 分钟且按 20 分钟对齐")
+
+diff --git a/miniprogram/utils/rules.js b/miniprogram/utils/rules.js
+--- a/miniprogram/utils/rules.js
++++ b/miniprogram/utils/rules.js
+@@ -2,5 +2,5 @@
+-  granularityMinutes: 30,
+-  maxDurationMinutes: 120,
+-  bookingWindowHours: 168,
+-  checkInBeforeMinutes: 15,
+-  autoReleaseAfterMinutes: 15,
++  granularityMinutes: 20,
++  maxDurationMinutes: 90,
++  bookingWindowHours: 72,
++  checkInBeforeMinutes: 10,
++  autoReleaseAfterMinutes: 10,
+@@ -45 +45 @@
+-    return failure('INVALID_GRANULARITY', '起止时间及时长须按 30 分钟对齐');
++    return failure('INVALID_GRANULARITY', '起止时间及时长须按 20 分钟对齐');
+@@ -47,2 +47,2 @@
+-  if (duration > RULES.maxDurationMinutes) return failure('DURATION_TOO_LONG', `单次最长 120 分钟，当前 ${duration} 分钟`);
+-  if (duration < RULES.granularityMinutes) return failure('INVALID_GRANULARITY', '单次预约至少 30 分钟');
++  if (duration > RULES.maxDurationMinutes) return failure('DURATION_TOO_LONG', `单次最长 90 分钟，当前 ${duration} 分钟`);
++  if (duration < RULES.granularityMinutes) return failure('INVALID_GRANULARITY', '单次预约至少 20 分钟');
+@@ -51 +51 @@
+-    return failure('BOOKING_WINDOW_EXCEEDED', '只能预约未来 168 小时内的时段');
++    return failure('BOOKING_WINDOW_EXCEEDED', '只能预约未来 72 小时内的时段');
+
+diff --git a/miniprogram/config/index.js b/miniprogram/config/index.js
+--- a/miniprogram/config/index.js
++++ b/miniprogram/config/index.js
+@@ -9,2 +9,2 @@
+-    granularityMinutes: 30,
+-    maxDurationMinutes: 120,
++    granularityMinutes: 20,
++    maxDurationMinutes: 90,
+@@ -12,3 +12,3 @@
+-    bookingWindowHours: 168,
+-    checkInBeforeMinutes: 15,
+-    autoReleaseAfterMinutes: 15,
++    bookingWindowHours: 72,
++    checkInBeforeMinutes: 10,
++    autoReleaseAfterMinutes: 10,
